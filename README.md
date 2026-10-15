@@ -32,7 +32,7 @@ set `SC4000_DATA` to that) or a lab server.
 - `download.py`: Kaggle download + unzip with disk-space check
 - `eda.py`: per-graph stats, duplicate configs/noise, leakage checks, opcode shift, constant features → `eda_out/`
 
-## Validation (to agree with Phuc)
+## Validation 
 The competition ships fixed `train/valid/test` splits per collection. Proposal: train on `train`, report
 local scores on `valid` with `metrics.py`, never tune on test. Check `eda_out/leakage_and_notes.txt`
 for graphs shared between splits / between random and default searches before trusting `valid`.
