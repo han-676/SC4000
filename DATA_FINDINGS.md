@@ -1,4 +1,4 @@
-# Data findings (Han, 14 Oct)
+# Data findings 
 
 Produced by `uv run eda.py` over every graph; raw tables in `eda_out/` (`graphs.csv` = one row per graph).
 
@@ -44,6 +44,6 @@ Produced by `uv run eda.py` over every graph; raw tables in `eda_out/` (`graphs.
     It's also a clean ablation: model vs model+lookup.
 - Layout: only 1–3 valid/test graphs per collection have a train twin, so this doesn't matter much there.
 
-## Proposed validation (for Phuc)
+## Proposed validation 
 Train on `train`, evaluate on the official `valid` with `metrics.py`, average the 5 collection scores as Kaggle does.
 Report the tile score with and without the twin kernels. Final model may be retrained on train+valid.
