@@ -2,7 +2,7 @@
 
 Kaggle: https://www.kaggle.com/competitions/predict-ai-model-runtime (data: TpuGraphs,
 https://github.com/google-research-datasets/tpu_graphs). Private repo: the course rules say not to release the code publicly.
-
+TPUGraph Paper: https://arxiv.org/pdf/2308.13490
 ## Task in one paragraph
 Each sample is an XLA computation graph (nodes = ops with 140 features + an opcode, edges = data flow)
 plus many compiler configurations with measured TPU runtimes. For every test graph we output the
