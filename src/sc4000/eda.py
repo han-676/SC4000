@@ -1,9 +1,9 @@
-"""Data exploration for all collections/splits. Writes tables and plots to eda_out/.
+"""Data exploration for all collections/splits. Writes tables and plots to outputs/eda/.
 
-    uv run eda.py                          # everything (slow: NLP layout files are huge)
-    uv run eda.py --max-graphs 20          # quick look
-    uv run eda.py --collections tile:xla layout:xla:default
-    uv run eda.py --skip-config-feat       # don't load node_config_feat (saves RAM/time; no duplicate check)
+    uv run python scripts/run_eda.py                          # everything (slow: NLP layout files are huge)
+    uv run python scripts/run_eda.py --max-graphs 20          # quick look
+    uv run python scripts/run_eda.py --collections tile:xla layout:xla:default
+    uv run python scripts/run_eda.py --skip-config-feat       # skip large configuration tensors
 
 Per graph: size, number of configs, runtime spread, duplicated configs and their runtime noise,
 and a content hash used to look for the same graph appearing in several splits (leakage).
@@ -19,9 +19,9 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
-from common import COLLECTIONS, SPLITS, graph_hash, iter_rows, list_graphs, load_graph, target_runtime
+from sc4000.data import COLLECTIONS, SPLITS, graph_hash, iter_rows, list_graphs, load_graph, target_runtime
 
-OUT = Path(__file__).parent / "eda_out"
+OUT = Path(__file__).resolve().parents[2] / "outputs" / "eda"
 N_OPCODES = 120
 
 
@@ -136,7 +136,7 @@ def main():
     ap.add_argument("--max-graphs", type=int, default=None)
     ap.add_argument("--skip-config-feat", action="store_true")
     args = ap.parse_args()
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
 
     df, opc, fmin, fmax = analyse(args.collections, args.splits, args.max_graphs, args.skip_config_feat)
     df.to_csv(OUT / "graphs.csv", index=False)

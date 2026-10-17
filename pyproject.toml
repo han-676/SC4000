@@ -11,3 +11,15 @@ dependencies = [
     "scipy>=1.18.1",
     "tqdm>=4.70.1",
 ]
+
+[project.scripts]
+sc4000-download = "sc4000.download:main"
+sc4000-prepare = "sc4000.preprocessing:main"
+sc4000-eda = "sc4000.eda:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

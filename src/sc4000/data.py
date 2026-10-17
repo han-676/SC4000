@@ -6,7 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-DATA_DIR = Path(os.environ.get("SC4000_DATA", Path(__file__).parent / "data"))
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = Path(os.environ.get("SC4000_DATA", PROJECT_ROOT / "data"))
 PROCESSED_DIR = DATA_DIR / "processed"
 
 # The five scored collections. Final score = mean of the per-collection scores.
@@ -27,7 +28,9 @@ def npz_root() -> Path:
     for p in DATA_DIR.rglob("npz"):
         if p.is_dir() and (p / "tile").is_dir():
             return p
-    raise FileNotFoundError(f"no npz/ directory under {DATA_DIR}; run download.py or set SC4000_DATA")
+    raise FileNotFoundError(
+        f"no npz/ directory under {DATA_DIR}; run scripts/download_data.py or set SC4000_DATA"
+    )
 
 
 def collection_dir(collection: str, split: str) -> Path:
@@ -87,7 +90,7 @@ def processed_path(collection: str, split: str, graph: str) -> Path:
 
 
 def load_processed(collection: str, split: str):
-    """Yield model-ready graphs written by prepare.py, one dict per graph (plus 'graph' = name)."""
+    """Yield model-ready graphs written by preprocessing.py, plus the graph name."""
     for path in sorted(PROCESSED_DIR.joinpath(*collection.split(":"), split).glob("*.npz")):
         with np.load(path) as f:
             yield {"graph": path.stem, **{k: f[k] for k in f.files}}

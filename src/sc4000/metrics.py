@@ -5,7 +5,8 @@
 - layout:*      -> Kendall's tau between the predicted ranking and the true runtimes.
 - overall       -> mean of the 5 per-collection scores (each one is a mean over graphs).
 
-TODO(Han/Phuc): check these definitions against the competition's Evaluation tab before relying on them.
+The formulas still need to be checked against the competition's Evaluation tab
+before they are treated as final.
 """
 import numpy as np
 from scipy.stats import kendalltau

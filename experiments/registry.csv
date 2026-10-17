@@ -1,0 +1,2 @@
+run_id,date,commit,collection,config,seed,validation_metric,validation_score,runtime_minutes,notes
+

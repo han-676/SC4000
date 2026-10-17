@@ -8,7 +8,7 @@ import subprocess
 import sys
 import zipfile
 
-from common import DATA_DIR
+from sc4000.data import DATA_DIR
 
 COMPETITION = "predict-ai-model-runtime"
 

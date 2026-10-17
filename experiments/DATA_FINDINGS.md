@@ -1,6 +1,7 @@
 # Data findings 
 
-Produced by `uv run eda.py` over every graph; raw tables in `eda_out/` (`graphs.csv` = one row per graph).
+Produced by `uv run python scripts/run_eda.py` over every graph; raw tables are written to
+`outputs/eda/` (`graphs.csv` contains one row per graph).
 
 ## Size and shape
 
@@ -13,7 +14,7 @@ Produced by `uv run eda.py` over every graph; raw tables in `eda_out/` (`graphs.
 | layout:nlp:default | 198 / 20 / 17 | 3.3k, 22k | 68k, 100k | 216 |
 
 - Test layout graphs have exactly 1,000 configs to rank. Train graphs have up to 100k.
-- One NLP graph's `node_config_feat` is 1.3 GB uncompressed (90k configs × 200 nodes × 18). **You can't load all configs at once:** sample ~1,000 per graph per epoch (`common.iter_rows` streams them).
+- One NLP graph's `node_config_feat` is 1.3 GB uncompressed (90k configs × 200 nodes × 18). **You can't load all configs at once:** sample ~1,000 per graph per epoch (`sc4000.data.iter_rows` streams them).
 - Layout xla has very few graphs: 69/61 train and only 7 valid. Its validation score will be noisy (one graph = 14% of the score).
 
 ## Target / runtime
@@ -27,7 +28,7 @@ Produced by `uv run eda.py` over every graph; raw tables in `eda_out/` (`graphs.
 
 ## Features
 - `node_feat` columns that never vary in train: 39 (tile), 28 (layout xla), **100 of 140** (layout nlp).
-  Drop them (lists in `eda_out/leakage_and_notes.txt`). Remaining features have heavy-tailed scales (shapes, sizes): use log1p + standardisation.
+  Drop them (lists in `outputs/eda/leakage_and_notes.txt`). Remaining features have heavy-tailed scales (shapes, sizes): use log1p + standardisation.
 - No opcode appears in test that is absent from train, in any collection.
 
 ## Splits and leakage

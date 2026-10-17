@@ -1,11 +1,11 @@
 """Turn the raw npz files into compact, model-ready files under $SC4000_DATA/processed/.
 
-    uv run prepare.py                                  # all collections (NLP layout takes a while)
-    uv run prepare.py --collections tile:xla           # just one
-    uv run prepare.py --max-train-configs 5000         # smaller layout train files
-    uv run prepare.py --refit --overwrite              # recompute stats and rebuild everything
+    uv run python scripts/prepare_data.py                                  # all collections
+    uv run python scripts/prepare_data.py --collections tile:xla           # just one
+    uv run python scripts/prepare_data.py --max-train-configs 5000         # smaller layout files
+    uv run python scripts/prepare_data.py --refit --overwrite              # rebuild everything
 
-What it does (see DATA_FINDINGS.md for why):
+What it does (see experiments/DATA_FINDINGS.md for why):
 - node_feat: drop columns constant in train, signed log1p, standardise with train mean/std.
   Stats are fitted per group (tile / layout:xla / layout:nlp; random+default share stats) -> processed/stats_<group>.npz
 - tile config_feat: same treatment (drop constant columns, log1p, standardise).
@@ -18,7 +18,7 @@ What it does (see DATA_FINDINGS.md for why):
   test also looks in valid. `has_twin` marks those kernels.
 
 Each output file keeps `config_idx` (original config indices), so results can be traced back to the raw data.
-Load with common.load_processed(collection, split).
+Load with sc4000.data.load_processed(collection, split).
 """
 import argparse
 import hashlib
@@ -29,8 +29,8 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
-from common import (COLLECTIONS, PROCESSED_DIR, SPLITS, graph_hash, iter_rows, list_graphs, load_graph,
-                    processed_path, target_runtime)
+from sc4000.data import (COLLECTIONS, PROCESSED_DIR, SPLITS, graph_hash, iter_rows, list_graphs,
+                         load_graph, processed_path, target_runtime)
 
 GROUPS = {"tile": ["tile:xla"],
           "layout:xla": ["layout:xla:random", "layout:xla:default"],
