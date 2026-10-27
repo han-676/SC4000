@@ -36,6 +36,21 @@ set `SC4000_DATA` to that) or a lab server.
   (findings written up in `DATA_FINDINGS.md`)
 - `prepare.py`: raw npz → model-ready files in `$SC4000_DATA/processed/` (see its docstring)
 - `report/`: LaTeX section on data and preprocessing, its figure and `make_figures.py`
+- `tile_train.py`: tile:xla model (early-join GraphSAGE + ListMLE, as in the TpuGraphs paper) with stages
+  `check`, `baselines`, `train --seed N` (resumable) and `predict` (seed ensemble + twin lookup, patches the tile rows
+  of a submission CSV); outputs in `out/tile/`
+- `tile_job.sh`: SLURM job for `tile_train.py` on the TC1 GPU cluster (usage in its header)
+
+## Tile model
+```bash
+uv run prepare.py --collections tile:xla     # processed tile files (if not done yet)
+uv run tile_train.py --stage check           # few-minute end-to-end test (CPU ok)
+uv run tile_train.py --stage baselines       # floors on valid
+uv run tile_train.py --stage train --seed 0  # GPU recommended; repeat for seeds 1, 2
+uv run tile_train.py --stage predict --base-submission data/sample_submission.csv
+```
+Config 0 of every tile kernel is the compiler's default (its runtime is the normaliser): submitting configs 0-4
+already scores ~0.976 on valid, so that is the bar to beat. `predict --hedge-default` always keeps config 0 in slot 5.
 
 ## Using the processed data
 ```python

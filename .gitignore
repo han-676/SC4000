@@ -7,3 +7,5 @@ submissions/
 kaggle.json
 eda_log.txt
 prepare_log.txt
+out/
+logs/
