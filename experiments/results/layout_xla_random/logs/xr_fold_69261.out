@@ -1,0 +1,107 @@
+job 69261 on TC1N06 at Fri Oct 23 12:46:33 PM +08 2026
+Tesla V100-PCIE-32GB, 32768 MiB
+stage train fold 0 | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | overrides []
+data: /tc1home/UG/vanthang001/tpu_xla_random/data/npz | train 69 | valid 7 | test 8 | sample_submission: /tc1home/UG/vanthang001/tpu_xla_random/data/sample_submission.csv
+fold0: train 60 graphs | validate 16 graphs (['bert_squad', 'efficientnet_b7', 'magenta_dynamic', 'mlperf_maskrcnn_1_shard', 'ncf', 'resnet50']...)
+  train: 20/60 | 0.7 min | ETA 1.5 min | configs in RAM 2.7 GB
+  train: 40/60 | 0.9 min | ETA 0.4 min | configs in RAM 3.5 GB
+  train: 60/60 | 1.5 min | ETA 0.0 min | configs in RAM 5.5 GB
+  valid: 16/16 | 0.2 min | ETA 0.0 min | configs in RAM 0.8 GB
+fold0: 150 epochs x 60 steps | eval every 2 | memory 22.8 KB/node-config | AMP False
+fold0 ep    2 | loss 0.8422 | val tau +0.2338 | train-graph tau +0.2613 | lr 2.7e-04 | 20 s/epoch | job 0.05 h *best*
+fold0 ep    4 | loss 0.7672 | val tau +0.2266 | train-graph tau +0.2321 | lr 5.4e-04 | 20 s/epoch | job 0.06 h
+fold0 ep    6 | loss 0.7739 | val tau +0.2420 | train-graph tau +0.2536 | lr 8.0e-04 | 20 s/epoch | job 0.07 h *best*
+fold0 ep    8 | loss 0.7498 | val tau +0.2539 | train-graph tau +0.2708 | lr 1.0e-03 | 20 s/epoch | job 0.09 h *best*
+fold0 ep   10 | loss 0.7559 | val tau +0.2687 | train-graph tau +0.2635 | lr 1.0e-03 | 20 s/epoch | job 0.10 h *best*
+fold0 ep   12 | loss 0.7457 | val tau +0.2653 | train-graph tau +0.2591 | lr 1.0e-03 | 20 s/epoch | job 0.12 h
+fold0 ep   14 | loss 0.7224 | val tau +0.2687 | train-graph tau +0.2781 | lr 1.0e-03 | 20 s/epoch | job 0.13 h *best*
+fold0 ep   16 | loss 0.7338 | val tau +0.2659 | train-graph tau +0.2901 | lr 9.9e-04 | 20 s/epoch | job 0.15 h
+fold0 ep   18 | loss 0.7166 | val tau +0.2857 | train-graph tau +0.3306 | lr 9.9e-04 | 20 s/epoch | job 0.16 h *best*
+fold0 ep   20 | loss 0.6899 | val tau +0.3265 | train-graph tau +0.3971 | lr 9.8e-04 | 20 s/epoch | job 0.17 h *best*
+fold0 ep   22 | loss 0.6270 | val tau +0.3186 | train-graph tau +0.4355 | lr 9.8e-04 | 20 s/epoch | job 0.19 h
+fold0 ep   24 | loss 0.5876 | val tau +0.3147 | train-graph tau +0.4222 | lr 9.7e-04 | 20 s/epoch | job 0.20 h
+fold0 ep   26 | loss 0.5826 | val tau +0.3131 | train-graph tau +0.4826 | lr 9.6e-04 | 20 s/epoch | job 0.22 h
+fold0 ep   28 | loss 0.5764 | val tau +0.3442 | train-graph tau +0.4938 | lr 9.5e-04 | 20 s/epoch | job 0.23 h *best*
+fold0 ep   30 | loss 0.5636 | val tau +0.2803 | train-graph tau +0.5145 | lr 9.4e-04 | 20 s/epoch | job 0.24 h
+fold0 ep   32 | loss 0.5433 | val tau +0.3246 | train-graph tau +0.4887 | lr 9.3e-04 | 20 s/epoch | job 0.26 h
+fold0 ep   34 | loss 0.5223 | val tau +0.3437 | train-graph tau +0.5365 | lr 9.2e-04 | 20 s/epoch | job 0.27 h
+fold0 ep   36 | loss 0.5223 | val tau +0.3068 | train-graph tau +0.5536 | lr 9.1e-04 | 20 s/epoch | job 0.29 h
+fold0 ep   38 | loss 0.5125 | val tau +0.3167 | train-graph tau +0.5705 | lr 9.0e-04 | 20 s/epoch | job 0.30 h
+fold0 ep   40 | loss 0.5147 | val tau +0.3692 | train-graph tau +0.5741 | lr 8.8e-04 | 20 s/epoch | job 0.31 h *best*
+fold0 ep   42 | loss 0.4944 | val tau +0.3297 | train-graph tau +0.5883 | lr 8.7e-04 | 20 s/epoch | job 0.33 h
+fold0 ep   44 | loss 0.4953 | val tau +0.3525 | train-graph tau +0.5786 | lr 8.5e-04 | 20 s/epoch | job 0.34 h
+fold0 ep   46 | loss 0.4810 | val tau +0.3208 | train-graph tau +0.5881 | lr 8.4e-04 | 20 s/epoch | job 0.36 h
+fold0 ep   48 | loss 0.4741 | val tau +0.3826 | train-graph tau +0.5960 | lr 8.2e-04 | 20 s/epoch | job 0.37 h *best*
+fold0 ep   50 | loss 0.4648 | val tau +0.3331 | train-graph tau +0.5861 | lr 8.1e-04 | 20 s/epoch | job 0.38 h
+fold0 ep   52 | loss 0.4427 | val tau +0.3181 | train-graph tau +0.6242 | lr 7.9e-04 | 20 s/epoch | job 0.40 h
+fold0 ep   54 | loss 0.4307 | val tau +0.4095 | train-graph tau +0.6260 | lr 7.7e-04 | 20 s/epoch | job 0.41 h *best*
+fold0 ep   56 | loss 0.4128 | val tau +0.3555 | train-graph tau +0.6264 | lr 7.5e-04 | 20 s/epoch | job 0.43 h
+fold0 ep   58 | loss 0.4075 | val tau +0.3399 | train-graph tau +0.6535 | lr 7.3e-04 | 20 s/epoch | job 0.44 h
+fold0 ep   60 | loss 0.3988 | val tau +0.3646 | train-graph tau +0.6493 | lr 7.2e-04 | 20 s/epoch | job 0.46 h
+fold0 ep   62 | loss 0.3982 | val tau +0.3169 | train-graph tau +0.6470 | lr 7.0e-04 | 20 s/epoch | job 0.47 h
+fold0 ep   64 | loss 0.4079 | val tau +0.3666 | train-graph tau +0.6640 | lr 6.8e-04 | 20 s/epoch | job 0.48 h
+fold0 ep   66 | loss 0.3815 | val tau +0.4169 | train-graph tau +0.6436 | lr 6.6e-04 | 20 s/epoch | job 0.50 h *best*
+fold0 ep   68 | loss 0.3801 | val tau +0.3606 | train-graph tau +0.6553 | lr 6.4e-04 | 20 s/epoch | job 0.51 h
+fold0 ep   70 | loss 0.3572 | val tau +0.3586 | train-graph tau +0.6976 | lr 6.2e-04 | 20 s/epoch | job 0.53 h
+fold0 ep   72 | loss 0.3491 | val tau +0.4090 | train-graph tau +0.6827 | lr 6.0e-04 | 20 s/epoch | job 0.54 h
+fold0 ep   74 | loss 0.3489 | val tau +0.3457 | train-graph tau +0.6937 | lr 5.7e-04 | 20 s/epoch | job 0.55 h
+fold0 ep   76 | loss 0.3551 | val tau +0.3539 | train-graph tau +0.6861 | lr 5.5e-04 | 20 s/epoch | job 0.57 h
+fold0 ep   78 | loss 0.3311 | val tau +0.3441 | train-graph tau +0.6726 | lr 5.3e-04 | 20 s/epoch | job 0.58 h
+fold0 ep   80 | loss 0.3246 | val tau +0.3356 | train-graph tau +0.7044 | lr 5.1e-04 | 20 s/epoch | job 0.60 h
+fold0 ep   82 | loss 0.3289 | val tau +0.3711 | train-graph tau +0.6939 | lr 4.9e-04 | 20 s/epoch | job 0.61 h
+fold0 ep   84 | loss 0.3073 | val tau +0.3400 | train-graph tau +0.7003 | lr 4.7e-04 | 20 s/epoch | job 0.62 h
+fold0 ep   86 | loss 0.3015 | val tau +0.3410 | train-graph tau +0.7272 | lr 4.5e-04 | 20 s/epoch | job 0.64 h
+fold0 ep   88 | loss 0.2948 | val tau +0.3265 | train-graph tau +0.7303 | lr 4.3e-04 | 20 s/epoch | job 0.65 h
+fold0 ep   90 | loss 0.2799 | val tau +0.3507 | train-graph tau +0.7137 | lr 4.1e-04 | 20 s/epoch | job 0.67 h
+fold0 ep   92 | loss 0.2892 | val tau +0.3622 | train-graph tau +0.7267 | lr 3.9e-04 | 20 s/epoch | job 0.68 h
+fold0 ep   94 | loss 0.2801 | val tau +0.3459 | train-graph tau +0.7289 | lr 3.7e-04 | 20 s/epoch | job 0.69 h
+fold0 ep   96 | loss 0.2758 | val tau +0.3511 | train-graph tau +0.7342 | lr 3.5e-04 | 20 s/epoch | job 0.71 h
+fold0 ep   98 | loss 0.2562 | val tau +0.3457 | train-graph tau +0.7300 | lr 3.3e-04 | 20 s/epoch | job 0.72 h
+fold0 ep  100 | loss 0.2571 | val tau +0.3054 | train-graph tau +0.7482 | lr 3.1e-04 | 20 s/epoch | job 0.74 h
+fold0 ep  102 | loss 0.2450 | val tau +0.3093 | train-graph tau +0.7479 | lr 2.9e-04 | 20 s/epoch | job 0.75 h
+fold0 ep  104 | loss 0.2459 | val tau +0.2948 | train-graph tau +0.7609 | lr 2.7e-04 | 20 s/epoch | job 0.77 h
+fold0 ep  106 | loss 0.2337 | val tau +0.3184 | train-graph tau +0.7646 | lr 2.6e-04 | 20 s/epoch | job 0.78 h
+fold0 ep  108 | loss 0.2329 | val tau +0.3517 | train-graph tau +0.7638 | lr 2.4e-04 | 20 s/epoch | job 0.79 h
+fold0 ep  110 | loss 0.2293 | val tau +0.3178 | train-graph tau +0.7568 | lr 2.2e-04 | 20 s/epoch | job 0.81 h
+fold0 ep  112 | loss 0.2250 | val tau +0.3059 | train-graph tau +0.7872 | lr 2.1e-04 | 20 s/epoch | job 0.82 h
+fold0 ep  114 | loss 0.2213 | val tau +0.3062 | train-graph tau +0.7817 | lr 1.9e-04 | 20 s/epoch | job 0.84 h
+fold0 ep  116 | loss 0.2221 | val tau +0.3228 | train-graph tau +0.7831 | lr 1.8e-04 | 20 s/epoch | job 0.85 h
+fold0 ep  118 | loss 0.2074 | val tau +0.3336 | train-graph tau +0.7839 | lr 1.6e-04 | 20 s/epoch | job 0.86 h
+fold0 ep  120 | loss 0.2065 | val tau +0.3235 | train-graph tau +0.7945 | lr 1.5e-04 | 20 s/epoch | job 0.88 h
+fold0 ep  122 | loss 0.1980 | val tau +0.3240 | train-graph tau +0.7919 | lr 1.4e-04 | 20 s/epoch | job 0.89 h
+fold0 ep  124 | loss 0.2023 | val tau +0.3195 | train-graph tau +0.8017 | lr 1.3e-04 | 20 s/epoch | job 0.91 h
+fold0 ep  126 | loss 0.1993 | val tau +0.3122 | train-graph tau +0.7951 | lr 1.1e-04 | 20 s/epoch | job 0.92 h
+fold0 ep  128 | loss 0.1936 | val tau +0.3305 | train-graph tau +0.8031 | lr 1.0e-04 | 20 s/epoch | job 0.93 h
+fold0 ep  130 | loss 0.1912 | val tau +0.3191 | train-graph tau +0.8017 | lr 9.5e-05 | 20 s/epoch | job 0.95 h
+fold0 ep  132 | loss 0.1860 | val tau +0.3185 | train-graph tau +0.8073 | lr 8.7e-05 | 20 s/epoch | job 0.96 h
+fold0 ep  134 | loss 0.1816 | val tau +0.3281 | train-graph tau +0.8062 | lr 7.9e-05 | 20 s/epoch | job 0.98 h
+fold0 ep  136 | loss 0.1767 | val tau +0.3250 | train-graph tau +0.8092 | lr 7.2e-05 | 20 s/epoch | job 0.99 h
+fold0 ep  138 | loss 0.1829 | val tau +0.3295 | train-graph tau +0.8120 | lr 6.7e-05 | 20 s/epoch | job 1.01 h
+fold0 ep  140 | loss 0.1823 | val tau +0.3316 | train-graph tau +0.8084 | lr 6.1e-05 | 20 s/epoch | job 1.02 h
+fold0 ep  142 | loss 0.1794 | val tau +0.3483 | train-graph tau +0.8089 | lr 5.7e-05 | 20 s/epoch | job 1.03 h
+fold0 ep  144 | loss 0.1734 | val tau +0.3278 | train-graph tau +0.8133 | lr 5.4e-05 | 20 s/epoch | job 1.05 h
+fold0 ep  146 | loss 0.1778 | val tau +0.3177 | train-graph tau +0.8119 | lr 5.2e-05 | 20 s/epoch | job 1.06 h
+fold0 ep  148 | loss 0.1716 | val tau +0.3294 | train-graph tau +0.8157 | lr 5.0e-05 | 20 s/epoch | job 1.08 h
+fold0 ep  150 | loss 0.1721 | val tau +0.3255 | train-graph tau +0.8143 | lr 5.0e-05 | 20 s/epoch | job 1.09 h
+
+fold0 best epoch 66 | FINAL val tau (3000 configs, 10 shuffles) +0.4167 95% interval +0.316..+0.519
+bert_squad.2x2.fp32                    0.8007
+efficientnet_b7_eval_batch_1           0.5724
+magenta_dynamic                        0.0872
+mlperf_maskrcnn_1_shard_batch_4        0.4495
+ncf.2x2.fp32                           0.1578
+resnet50.2x2.fp16                      0.2003
+resnet50.2x2.fp32                      0.3471
+resnet50.4x4.bf16                      0.2741
+resnet50.4x4.bf16.performance          0.2503
+resnet50.8x16.fp16                     0.6675
+resnet50.8x8.fp16                      0.5812
+resnet50.8x8.fp32                      0.6418
+resnet_v1_50_official_batch_128_f32    0.5526
+transformer_tf2_dynamic_shape          0.5843
+resnet50.4x4.fp16                      0.2736
+unet_3d.4x4.bf16                       0.2276
+folds finished: [0] of 5
+exit code 0
+fold 0 done - starting fold 2
+Submitted batch job 69283

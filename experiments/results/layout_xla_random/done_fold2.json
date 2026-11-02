@@ -1,0 +1,27 @@
+{
+  "fold": 2,
+  "best_epoch": 86,
+  "val_tau_final": 0.26768589210233795,
+  "ci95": [
+    0.13403427187421565,
+    0.40191712643452915
+  ],
+  "per_graph": {
+    "brax_es": 0.06374549196804576,
+    "inception_v2_batch_128_train": 0.3871139268645104,
+    "inception_v2_batch_8_train": 0.6528358341669445,
+    "magenta": -0.06118329011707163,
+    "mask_rcnn_resnet50.4x4.bf16.performance": 0.17526358577527054,
+    "mlperf_nmt_batch_64": 0.10719306435478493,
+    "mlperf_nmt_batch_8": 0.0,
+    "mnasnet_a1_batch_128": 0.4768691786150939,
+    "openai_v0_rnn_optimized": 0.0,
+    "resnet50_3d.2x2.bf16": -0.1310772625405435,
+    "shapemask.4x4.fp32": 0.7136081645684591,
+    "transformer.2x2.fp32": 0.467732355229521,
+    "transformer.4x4.bf16": 0.2159262456210447,
+    "transformer.4x4.fp16": 0.4735156163165499,
+    "transformer.4x4.fp32.performance": 0.4737454707124597
+  },
+  "n_valid": 15
+}

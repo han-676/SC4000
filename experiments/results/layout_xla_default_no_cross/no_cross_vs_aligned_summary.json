@@ -1,0 +1,19 @@
+{
+  "collection": "layout:xla:default",
+  "baseline_eval_chunk": 64,
+  "candidate_eval_chunk": 64,
+  "graph_count": 68,
+  "baseline_graph_mean_tau": 0.3939815926413801,
+  "candidate_graph_mean_tau": 0.25590078834603325,
+  "mean_delta_tau": -0.13808080429534692,
+  "median_delta_tau": -0.10912331723673059,
+  "population_std_delta_tau": 0.17635105582030625,
+  "bootstrap_95_ci_mean_delta_tau": [
+    -0.18141648683240363,
+    -0.0981887445523454
+  ],
+  "wins": 12,
+  "losses": 56,
+  "ties": 0,
+  "two_sided_sign_test_pvalue": 6.209495737562187e-08
+}
