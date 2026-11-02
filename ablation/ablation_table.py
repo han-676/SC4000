@@ -69,8 +69,16 @@ def load_variant(d):
     # manifests shipped next to the variant (result archive) or in its parent package folder
     pkg = next((p for p in (d.parent, d.parent.parent) if (p / "fold_manifest.csv").exists()), None)
     if pkg is None: sys.exit(f"{d}: no fold_manifest.csv / evaluation_manifest.npz next to it")
-    for f, k in (("fold_manifest.csv", "fold_hash"), ("evaluation_manifest.npz", "eval_hash")):
+    for f, k in (("fold_manifest.csv", "fold_hash"), ("evaluation_manifest.npz", "eval_hash"), ("tpu_nlp.py", "source_hash")):
+        if not (pkg / f).exists(): sys.exit(f"{d}: {f} missing next to the result")
         if sha((pkg / f).read_bytes()) != exp[k]: sys.exit(f"{d}: {f} sha256 differs from experiment.json {k}")
+    mf = pkg / "MANIFEST.txt"                       # result archives: every listed file must match its sha256 and size
+    if mf.exists():
+        for line in mf.read_text().splitlines():
+            h, size, rel = line.split(None, 2)
+            p = pkg / rel
+            if not p.exists() or p.stat().st_size != int(size) or sha(p.read_bytes()) != h:
+                sys.exit(f"{d}: {rel} does not match {mf} (missing, changed or truncated)")
     fm = pd.read_csv(pkg / "fold_manifest.csv")
     return dict(dir=d, exp=exp, done=done, per=pd.Series(per), last=pd.Series(last), fm=fm)
 
