@@ -1,0 +1,20 @@
+{
+  "epoch": 15,
+  "validation": {
+    "all": {
+      "n_graphs": 676,
+      "raw_score": 0.9653731050703037,
+      "normalized_score": 0.9651387272397443
+    },
+    "no_train_twin": {
+      "n_graphs": 544,
+      "raw_score": 0.961034995244978,
+      "normalized_score": 0.9608660724889337
+    },
+    "train_twin": {
+      "n_graphs": 132,
+      "raw_score": 0.9832513758655856,
+      "normalized_score": 0.9827472437885385
+    }
+  }
+}

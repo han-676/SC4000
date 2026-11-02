@@ -1,0 +1,26 @@
+{
+  "fold": 1,
+  "best_epoch": 134,
+  "val_tau_final": 0.32442416441973687,
+  "ci95": [
+    0.23449452688145328,
+    0.40744492474941263
+  ],
+  "per_graph": {
+    "bert_pretraining.2x2.fp16": 0.4508953877494332,
+    "bert_pretraining.8x16.fp16": 0.4127500277870402,
+    "bert_pretraining.8x8.fp32.performance": 0.47316965872059713,
+    "brax_es": 0.05365056807288065,
+    "magenta_dynamic": -0.0615260330978268,
+    "mask_rcnn_batch_16_bf16_img1024": 0.31889366665484986,
+    "resnet_v2_200_batch_32": 0.5840305195098979,
+    "resnet_v2_200_batch_64": 0.5178884648092135,
+    "retinanet.2x2.fp32": 0.25920328998555076,
+    "retinanet.4x4.fp32": 0.27098613659955006,
+    "transformer.4x4.fp32.performance": 0.26376036456596647,
+    "transformer_tf2_dynamic_shape": 0.21683854844170314,
+    "bert_pretraining.4x4.fp16": 0.4123514115155871,
+    "tf2_bert_pretrain_dynamic_batch_size": 0.369046290561872
+  },
+  "n_valid": 14
+}

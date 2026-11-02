@@ -1,0 +1,27 @@
+{
+  "fold": 1,
+  "best_epoch": 120,
+  "val_tau_final": 0.48037487512814714,
+  "ci95": [
+    0.3490664490313781,
+    0.6028164859180604
+  ],
+  "per_graph": {
+    "bert_classifier.2x2.fp32": 0.5996332110703567,
+    "bert_classifier.2x2.fp32.performance": 0.7639595420695787,
+    "bert_pretraining.2x2.fp16": 0.44159608758475044,
+    "bert_pretraining.8x16.fp16": 0.43463448200894805,
+    "inference_mlperf_resnet_batch_16": 0.49080236017020334,
+    "inference_mlperf_resnet_batch_256": 0.5025470712459709,
+    "mlperf_nmt_1_shard_batch_8": 0.0,
+    "mlperf_transformer": -0.0048342781074234955,
+    "mnasnet_b1_batch_128": 0.5579815494053574,
+    "resnet_v2_101_batch_128": 0.7825137267978215,
+    "resnet_v2_50_batch_128": 0.6699557630321218,
+    "resnet_v2_50_batch_16": 0.7910627987106813,
+    "trax_lsh_attention": 0.665483846713199,
+    "unet3d": 0.06848369846472314,
+    "bert_pretraining.4x4.fp16": 0.44180326775591866
+  },
+  "n_valid": 15
+}

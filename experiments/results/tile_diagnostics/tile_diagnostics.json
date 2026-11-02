@@ -1,0 +1,47 @@
+{
+  "collection": "tile:xla",
+  "npz_root": "/tc1home/UG/vanthang001/SC4000/data/npz",
+  "training_graph_count": 5709,
+  "unique_training_graph_hashes": 4267,
+  "seed": 42,
+  "random_repeats_per_graph": 20,
+  "metric": "2 - min(runtime[selected_top5]) / min(runtime)",
+  "metric_status": "diagnostic; confirm competition normalization convention before final reporting",
+  "groups": {
+    "all": {
+      "n_graphs": 676,
+      "raw_index_score": 0.9761172223737179,
+      "raw_index_slowdown": 0.023882777626282103,
+      "raw_random_score": 0.4430624939330564,
+      "raw_random_slowdown": 0.5569375060669436,
+      "normalized_index_score": 0.9762047280234725,
+      "normalized_index_slowdown": 0.023795271976527532,
+      "normalized_random_score": 0.4431069866134092,
+      "normalized_random_slowdown": 0.5568930133865908
+    },
+    "no_train_twin": {
+      "n_graphs": 544,
+      "raw_index_score": 0.977842987230409,
+      "raw_index_slowdown": 0.022157012769591033,
+      "raw_random_score": 0.36597879958290785,
+      "raw_random_slowdown": 0.6340212004170922,
+      "normalized_index_score": 0.9779397827120547,
+      "normalized_index_slowdown": 0.022060217287945272,
+      "normalized_random_score": 0.366111155025163,
+      "normalized_random_slowdown": 0.633888844974837
+    },
+    "train_twin": {
+      "n_graphs": 132,
+      "raw_index_score": 0.9690049793279609,
+      "raw_index_slowdown": 0.030995020672039075,
+      "raw_random_score": 0.7607407494366988,
+      "raw_random_slowdown": 0.23925925056330122,
+      "normalized_index_score": 0.9690541996099221,
+      "normalized_index_slowdown": 0.030945800390077882,
+      "normalized_random_score": 0.7604231410376961,
+      "normalized_random_slowdown": 0.23957685896230385
+    }
+  },
+  "elapsed_minutes": 0.34737954537073773,
+  "source_sha256": "ce6eb2da990ee1ccac9a9cc370ba321330b321086b4f24d3280da992939c712a"
+}
