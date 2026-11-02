@@ -26,6 +26,7 @@ file records what has actually happened and the decisions taken.
 | 2026-11-02 | Manifest regenerated from scratch under the historical env: all 16 arrays and `fold_manifest.csv` identical, same `eval_hash` / `fold_hash` | job 71798, `release_logs/skeleton_v0_2/ab_manifest_verify_71798.out` |
 | 2026-11-02 | A0 GPU check under torch 2.14.1+cu126: `CHECK OK`; `f_out.bias` \|grad\| 6.0e-8 vs `INACTIVE_ATOL` 1e-7 | `logs/check_a0_full_20261102_182820.log` |
 | 2026-11-02 | `skeleton_v0_2.zip` released (sha256 `0bb5b4c2fa0dc5879145255263aa42f9f91c52b7639ec34f111a7ec3cdad9790`), tag `skeleton-v0.2` | `release_logs/skeleton_v0_2/` |
+| 2026-11-02 | Re-verified from a fresh unpack of `skeleton_v0_2.zip`, after confirming `ablation` contains all of `main` (`b96f971`): `RELEASE_SHA256` OK, `ENV OK`, `IDENTITY ALL OK`, `WRAPPER TESTS OK`, manifest regenerated and identical (job 71868, `MANIFEST REPRODUCED`), A0 `CHECK OK` (`f_out.bias` 5.96e-8) | `~/rerun_v0_2/` |
 
 ## Decisions
 ### F1: authoritative A0 source — resolved by evidence
