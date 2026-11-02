@@ -1,0 +1,51 @@
+python 3.11.14 | torch 2.14.1+cu126 (CUDA 12.6) | numpy 2.2.6 | pandas 2.3.3 | scipy 1.15.3 | 36 pinned packages checked against env_lock.txt
+ENV OK
+stage identity fold 0 | VARIANT a0_full | changed none (A0) | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_full
+
+VARIANT a0_full (base a0_full) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_full
+  setting diff vs a0_full: none (preset {})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  inactive: f_out.bias (1)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+srun: job 71799 queued and waiting for resources
+srun: job 71799 has been allocated resources
+Tesla V100-PCIE-32GB, 32768 MiB
+stage check fold 0 | VARIANT a0_full | changed none (A0) | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_full
+
+[0] VARIANT a0_full | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_full
+    setting diff vs a0_full: none
+    param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | param_count_effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+
+[1] folds (train + valid, grouped by model family):
+    graphs per fold: {0: 43, 1: 43, 2: 43, 3: 45, 4: 44} | families: 42
+    every family sits in exactly one fold: OK
+
+[2] loading 13 graphs (12 smallest + largest) ...
+  check: 13/13 | 0.3 min | ETA 0.0 min | configs in RAM 0.3 GB
+    evaluation rows + permutations equal the manifest: OK
+    layout slots beyond tensor rank that are 0: 100.00% (LAYOUT_PAD_FIX=True; OK)
+    configs returned in the requested order: OK
+
+[3] check model 794,719 params | memory 23.0 KB per node x config | largest graph (2,850 nodes after pruning) gets 64 configs per step
+
+[4] forward finite: OK | structural gradient check (64 configs of small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_32_test):
+    inactive: f_out.bias (1)
+    thresholds: INACTIVE_ATOL 1e-07 | ACTIVE_MIN 1e-10
+    observed: inactive |grad| max 5.960e-08 | smallest active |grad| sum 6.287e-09 (blocks.0.T)
+    structural gradient check: OK
+
+[5] learning check: 150 steps on 4 small graphs, tau on UNSEEN configs
+    loss 0.998 -> 0.466 | tau [0.025 0.016 0.03  0.026] -> [0.591 0.593 0.545 0.46 ] -> LEARNS
+
+[6] speed: ~14 s per epoch (174 train graphs per fold) -> 50 epochs ~ 0.2 h per fold -> 1 job(s) of 5.5 h per fold, 5 folds ~ 1.0 GPU-hours
+
+CHECK OK

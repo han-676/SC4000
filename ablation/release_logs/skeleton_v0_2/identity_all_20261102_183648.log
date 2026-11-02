@@ -1,0 +1,285 @@
+stage identity fold 0 | VARIANT a0_full | changed none (A0) | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_full
+
+VARIANT a0_full (base a0_full) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_full
+  setting diff vs a0_full: none (preset {})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  inactive: f_out.bias (1)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a0_seed1 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 1}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_seed1
+
+VARIANT a0_seed1 (base a0) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_seed1
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}} (preset {'TRAIN_SEED': 1})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  inactive: f_out.bias (1)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a0_seed2 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 2}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_seed2
+
+VARIANT a0_seed2 (base a0) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_seed2
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}} (preset {'TRAIN_SEED': 2})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  inactive: f_out.bias (1)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a1_no_cross | changed {'CROSS_ATTN': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a1_no_cross
+
+VARIANT a1_no_cross (base a1_no_cross) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a1_no_cross
+  setting diff vs a0_full: {'CROSS_ATTN': {'a0': True, 'variant': False}} (preset {'CROSS_ATTN': False})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 664924, '1': 664924, '2': 664924, '3': 664924, '4': 664924}
+  inactive: f_out.bias (1)
+  inactive: blocks.0.T (1)
+  inactive: blocks.1.T (1)
+  inactive: blocks.0.merge.weight['cols', 256, 512] (65,536)
+  inactive: blocks.1.merge.weight['cols', 256, 512] (65,536)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a2_no_se | changed {'SELF_ATTN': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a2_no_se
+
+VARIANT a2_no_se (base a2_no_se) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a2_no_se
+  setting diff vs a0_full: {'SELF_ATTN': {'a0': True, 'variant': False}} (preset {'SELF_ATTN': False})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 762655, '1': 762655, '2': 762655, '3': 762655, '4': 762655} | effective {'0': 762654, '1': 762654, '2': 762654, '3': 762654, '4': 762654}
+  inactive: f_out.bias (1)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a3_no_edges | changed {'USE_EDGES': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a3_no_edges
+
+VARIANT a3_no_edges (base a3_no_edges) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a3_no_edges
+  setting diff vs a0_full: {'USE_EDGES': {'a0': True, 'variant': False}} (preset {'USE_EDGES': False})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 533342, '1': 533342, '2': 533342, '3': 533342, '4': 533342}
+  inactive: f_out.bias (1)
+  inactive: blocks.0.f1.weight (65,536)
+  inactive: blocks.1.f1.weight (65,536)
+  inactive: blocks.0.f1.bias (256)
+  inactive: blocks.1.f1.bias (256)
+  inactive: blocks.0.f2.weight['cols', 256, 512] (65,536)
+  inactive: blocks.1.f2.weight['cols', 256, 512] (65,536)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a4_numeric | changed {'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a4_numeric
+
+VARIANT a4_numeric (base a4_numeric) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a4_numeric
+  setting diff vs a0_full: {'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}} (preset {'CAT_ENCODING': 'numeric'})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 795970, '1': 795970, '2': 795970, '3': 795970, '4': 795970}
+  inactive: f_out.bias (1)
+  inactive: cat.weight (28)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a5_no_instnorm | changed {'INST_NORM': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a5_no_instnorm
+
+VARIANT a5_no_instnorm (base a5_no_instnorm) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a5_no_instnorm
+  setting diff vs a0_full: {'INST_NORM': {'a0': True, 'variant': False}} (preset {'INST_NORM': False})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 794975, '1': 794975, '2': 794975, '3': 794975, '4': 794975} | effective {'0': 794974, '1': 794974, '2': 794974, '3': 794974, '4': 794974}
+  inactive: f_out.bias (1)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a6_no_padfix | changed {'LAYOUT_PAD_FIX': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a6_no_padfix
+
+VARIANT a6_no_padfix (base a6_no_padfix) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a6_no_padfix
+  setting diff vs a0_full: {'LAYOUT_PAD_FIX': {'a0': True, 'variant': False}} (preset {'LAYOUT_PAD_FIX': False})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  inactive: f_out.bias (1)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a1_no_cross_seed1 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'CROSS_ATTN': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a1_no_cross_seed1
+
+VARIANT a1_no_cross_seed1 (base a1_no_cross) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a1_no_cross_seed1
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'CROSS_ATTN': {'a0': True, 'variant': False}} (preset {'CROSS_ATTN': False, 'TRAIN_SEED': 1})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 664924, '1': 664924, '2': 664924, '3': 664924, '4': 664924}
+  inactive: f_out.bias (1)
+  inactive: blocks.0.T (1)
+  inactive: blocks.1.T (1)
+  inactive: blocks.0.merge.weight['cols', 256, 512] (65,536)
+  inactive: blocks.1.merge.weight['cols', 256, 512] (65,536)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a1_no_cross_seed2 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'CROSS_ATTN': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a1_no_cross_seed2
+
+VARIANT a1_no_cross_seed2 (base a1_no_cross) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a1_no_cross_seed2
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'CROSS_ATTN': {'a0': True, 'variant': False}} (preset {'CROSS_ATTN': False, 'TRAIN_SEED': 2})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 664924, '1': 664924, '2': 664924, '3': 664924, '4': 664924}
+  inactive: f_out.bias (1)
+  inactive: blocks.0.T (1)
+  inactive: blocks.1.T (1)
+  inactive: blocks.0.merge.weight['cols', 256, 512] (65,536)
+  inactive: blocks.1.merge.weight['cols', 256, 512] (65,536)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a2_no_se_seed1 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'SELF_ATTN': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a2_no_se_seed1
+
+VARIANT a2_no_se_seed1 (base a2_no_se) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a2_no_se_seed1
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'SELF_ATTN': {'a0': True, 'variant': False}} (preset {'SELF_ATTN': False, 'TRAIN_SEED': 1})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 762655, '1': 762655, '2': 762655, '3': 762655, '4': 762655} | effective {'0': 762654, '1': 762654, '2': 762654, '3': 762654, '4': 762654}
+  inactive: f_out.bias (1)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a2_no_se_seed2 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'SELF_ATTN': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a2_no_se_seed2
+
+VARIANT a2_no_se_seed2 (base a2_no_se) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a2_no_se_seed2
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'SELF_ATTN': {'a0': True, 'variant': False}} (preset {'SELF_ATTN': False, 'TRAIN_SEED': 2})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 762655, '1': 762655, '2': 762655, '3': 762655, '4': 762655} | effective {'0': 762654, '1': 762654, '2': 762654, '3': 762654, '4': 762654}
+  inactive: f_out.bias (1)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a3_no_edges_seed1 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'USE_EDGES': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a3_no_edges_seed1
+
+VARIANT a3_no_edges_seed1 (base a3_no_edges) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a3_no_edges_seed1
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'USE_EDGES': {'a0': True, 'variant': False}} (preset {'USE_EDGES': False, 'TRAIN_SEED': 1})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 533342, '1': 533342, '2': 533342, '3': 533342, '4': 533342}
+  inactive: f_out.bias (1)
+  inactive: blocks.0.f1.weight (65,536)
+  inactive: blocks.1.f1.weight (65,536)
+  inactive: blocks.0.f1.bias (256)
+  inactive: blocks.1.f1.bias (256)
+  inactive: blocks.0.f2.weight['cols', 256, 512] (65,536)
+  inactive: blocks.1.f2.weight['cols', 256, 512] (65,536)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a3_no_edges_seed2 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'USE_EDGES': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a3_no_edges_seed2
+
+VARIANT a3_no_edges_seed2 (base a3_no_edges) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a3_no_edges_seed2
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'USE_EDGES': {'a0': True, 'variant': False}} (preset {'USE_EDGES': False, 'TRAIN_SEED': 2})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 533342, '1': 533342, '2': 533342, '3': 533342, '4': 533342}
+  inactive: f_out.bias (1)
+  inactive: blocks.0.f1.weight (65,536)
+  inactive: blocks.1.f1.weight (65,536)
+  inactive: blocks.0.f1.bias (256)
+  inactive: blocks.1.f1.bias (256)
+  inactive: blocks.0.f2.weight['cols', 256, 512] (65,536)
+  inactive: blocks.1.f2.weight['cols', 256, 512] (65,536)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a4_numeric_seed1 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a4_numeric_seed1
+
+VARIANT a4_numeric_seed1 (base a4_numeric) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a4_numeric_seed1
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}} (preset {'CAT_ENCODING': 'numeric', 'TRAIN_SEED': 1})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 795970, '1': 795970, '2': 795970, '3': 795970, '4': 795970}
+  inactive: f_out.bias (1)
+  inactive: cat.weight (28)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a4_numeric_seed2 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a4_numeric_seed2
+
+VARIANT a4_numeric_seed2 (base a4_numeric) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a4_numeric_seed2
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}} (preset {'CAT_ENCODING': 'numeric', 'TRAIN_SEED': 2})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 795970, '1': 795970, '2': 795970, '3': 795970, '4': 795970}
+  inactive: f_out.bias (1)
+  inactive: cat.weight (28)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a5_no_instnorm_seed1 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'INST_NORM': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a5_no_instnorm_seed1
+
+VARIANT a5_no_instnorm_seed1 (base a5_no_instnorm) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a5_no_instnorm_seed1
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'INST_NORM': {'a0': True, 'variant': False}} (preset {'INST_NORM': False, 'TRAIN_SEED': 1})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 794975, '1': 794975, '2': 794975, '3': 794975, '4': 794975} | effective {'0': 794974, '1': 794974, '2': 794974, '3': 794974, '4': 794974}
+  inactive: f_out.bias (1)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a5_no_instnorm_seed2 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'INST_NORM': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a5_no_instnorm_seed2
+
+VARIANT a5_no_instnorm_seed2 (base a5_no_instnorm) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a5_no_instnorm_seed2
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'INST_NORM': {'a0': True, 'variant': False}} (preset {'INST_NORM': False, 'TRAIN_SEED': 2})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 794975, '1': 794975, '2': 794975, '3': 794975, '4': 794975} | effective {'0': 794974, '1': 794974, '2': 794974, '3': 794974, '4': 794974}
+  inactive: f_out.bias (1)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a6_no_padfix_seed1 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'LAYOUT_PAD_FIX': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a6_no_padfix_seed1
+
+VARIANT a6_no_padfix_seed1 (base a6_no_padfix) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a6_no_padfix_seed1
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'LAYOUT_PAD_FIX': {'a0': True, 'variant': False}} (preset {'LAYOUT_PAD_FIX': False, 'TRAIN_SEED': 1})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  inactive: f_out.bias (1)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+stage identity fold 0 | VARIANT a6_no_padfix_seed2 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'LAYOUT_PAD_FIX': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a6_no_padfix_seed2
+
+VARIANT a6_no_padfix_seed2 (base a6_no_padfix) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a6_no_padfix_seed2
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'LAYOUT_PAD_FIX': {'a0': True, 'variant': False}} (preset {'LAYOUT_PAD_FIX': False, 'TRAIN_SEED': 2})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  inactive: f_out.bias (1)
+  source_hash         7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK

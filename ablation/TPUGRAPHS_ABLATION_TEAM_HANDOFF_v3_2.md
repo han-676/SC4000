@@ -64,6 +64,8 @@
 | 31 | Result archives include both `evaluation_manifest.npz` and `fold_manifest.csv` | Every returned archive must independently contain the exact evaluation rows, families and folds needed for analysis |
 | 32 | Full GPU checks cover the 9 mandatory variants plus 2 representative optional repeats; all 21 presets receive CPU identity validation | Optional repeats use the same architecture paths, so 21 full GPU checks would add hours without materially increasing coverage |
 | 33 | One consolidated phase-by-phase input/output contract is included after the timeline | Every teammate and AI can see exactly what must be received, returned and verified at each handoff |
+| 34 | The verified historical handoff archive is stored through Git LFS, with retrieval, checksum and extraction instructions | The plan alone is not an executable handoff; Person 1 also needs the exact historical NLP-default source and metadata |
+| 35 | Historical NLP-default `EVAL_CHUNK` corrected to 64 in the source itself, not a 128 default plus override | Direct inspection of the archived source and its SHA-256 manifest settled the earlier uncertainty |
 
 ---
 
@@ -144,8 +146,9 @@ LR=1e-3  WEIGHT_DECAY=1e-5  WARMUP_FRAC=0.05  LR_MIN_FRAC=0.05  CLIP_NORM=1.0
 ```
 
 **Things to check when building the frozen source:**
-- **`EVAL_CHUNK`:** the old `~/tpu_nlp_default/tpu_nlp.py` has `EVAL_CHUNK = 128` as its default. The earlier 0.558 run
-  used 64 through an override. **The frozen source must have 64 as the default.**
+- **`EVAL_CHUNK`:** the verified historical `layout_nlp_default/tpu_nlp.py` has `EVAL_CHUNK = 64` directly in the
+  source. The earlier statement that it defaulted to 128 and used an override was incorrect. **The frozen source must
+  also have 64 as the default.**
 - **`GPU_MEM_FRACTION`:** it controls how many configs per step large graphs get (via the `Sizer`), so it is a
   training setting, not an operational one. It must not be overridden.
 
@@ -156,7 +159,7 @@ LR=1e-3  WEIGHT_DECAY=1e-5  WARMUP_FRAC=0.05  LR_MIN_FRAC=0.05  CLIP_NORM=1.0
 | Collection | Mean graph-level CV τ |
 |---|---:|
 | nlp:random | 0.911 |
-| nlp:default (old run, eval chunk 64 via override) | 0.558 |
+| nlp:default (old run, source default eval chunk 64) | 0.557888 |
 | xla:random | 0.429 |
 | xla:default, eval chunk 128 | 0.332 |
 | xla:default, eval chunk 64 | 0.394 |
@@ -167,8 +170,66 @@ Earlier xla:default findings:
   **shrinks the merge layer**, so it isn't the same implementation as A1 here. It is ~5× TGraph's published −0.027, so
   treat it as unconfirmed until A1 runs.
 
-**The old nlp:default run** (code, logs, `done_fold*.json`, checkpoints) exists in the teammate handoff folder
-`teammate_handoff_20261024/layout_nlp_default/`. It is a **reference only**; A0 is rerun from the frozen source.
+### Historical reference archive (required input for Person 1)
+
+The private repository stores the immutable historical handoff as a Git LFS object:
+
+```text
+outputs/teammate_handoff_20261024.tar.gz
+```
+
+It contains the old NLP-default code, logs, five `done_fold*.json` files, histories, five best checkpoints, the exact
+environment freeze, an overall results summary and an internal SHA-256 manifest. It also contains the other four
+collection handoffs, but only `layout_nlp_default/` is required to establish the A0 starting implementation here.
+
+**Retrieve and verify from the repository root:**
+
+```bash
+git lfs install
+git lfs pull --include="outputs/teammate_handoff_20261024.tar.gz"
+shasum -a 256 outputs/teammate_handoff_20261024.tar.gz
+```
+
+Expected archive SHA-256:
+
+```text
+355f3618798c39e22ba52ad295e7f90ab521ff10fb4e3e53148a71c83c12a9ad
+```
+
+**Extract locally (the destination remains Git-ignored):**
+
+```bash
+mkdir -p outputs/historical_reference
+tar -xzf outputs/teammate_handoff_20261024.tar.gz -C outputs/historical_reference
+```
+
+The required reference source is then:
+
+```text
+outputs/historical_reference/teammate_handoff_20261024/layout_nlp_default/tpu_nlp.py
+```
+
+Verified historical facts:
+
+| Item | Value |
+|---|---|
+| Historical source SHA-256 | `1707c7c4b3926f1689de4d6145ca8b9ca8dbc07ba8aac250aaf22ee054f6b1fe` |
+| Collection | `layout:nlp:default` |
+| `CONFIGS_PER_GRAPH` | 64 |
+| `EVAL_CHUNK` | 64 (literal source default) |
+| `FINAL_TTA` | 10 |
+| Historical epochs | 100 |
+| Held-out graphs | 218 |
+| Historical mean graph-level CV τ | 0.557888134334493 |
+
+**Person 1 must compare this exact source with the reconstructed skeleton before continuing.** Use it to establish the
+historical A0 preprocessing, architecture and training behavior. The new protocol intentionally changes items such as
+the seed split, immutable identities, saved evaluation rows and the frozen 50-epoch schedule; those planned changes are
+not evidence that the historical source is wrong. Record the comparison and explain every difference outside the
+planned protocol infrastructure.
+
+The historical checkpoints and 0.557888 result are **reference/audit evidence only**. They are not reused as the new
+A0 result: A0 must still be rerun from the final frozen ablation source.
 
 **Known engineering pitfalls:**
 - `g.cfg(rows)` must return rows in the requested order. Sorting internally misaligns scores and labels.
@@ -640,7 +701,7 @@ at phase boundaries; a shared live filesystem is not required.
 
 | Phase | Person | Required input | Work | Required output / handoff | Complete when |
 |---|---|---|---|---|---|
-| 0. Kickoff | P1 | This document, the current `layout:nlp:default` source, access to the canonical data and a TC1 account | Confirm the starting source/data and build the common protocol infrastructure in section 7.1 | A versioned `skeleton_v0.zip`; its SHA-256 and `source_hash`; setup instructions; generated manifests; initial check logs | P1 has published one identifiable skeleton archive and its hashes |
+| 0. Kickoff | P1 | This document; the verified Git-LFS historical archive and extracted `layout_nlp_default/tpu_nlp.py`; access to the canonical data and a TC1 account | Verify the archive checksum and historical source hash; compare it with any reconstruction; confirm the authoritative A0 starting implementation; then build the common protocol infrastructure in section 7.1 | A short source-comparison report; a versioned `skeleton_v0.zip`; its SHA-256 and `source_hash`; setup instructions; generated manifests; initial check logs | The historical source is accounted for, every unexplained difference is resolved, and P1 has published one identifiable skeleton archive and its hashes |
 | 0. Kickoff | P2, P3 | This document, role assignment, TC1 accounts and canonical data location | Read the whole document; prepare account/data/environment without editing the source | Setup status: account, data location and `ENV OK` (or an exact blocker) | Environment is ready and skeleton v0 has been received |
 | 1. Owned implementation | P2 | The exact `skeleton_v0.zip` and published hash | Edit only the P2 marked region; implement A1/A3; verify A2 behaviour; check A0 and A1–A3 | P2-region patch/diff; complete check output for `a0_full`, `a1_no_cross`, `a2_no_se`, `a3_no_edges`; total/effective parameter counts; warnings | All four checks pass and the diff contains no changes outside the P2 region |
 | 1. Owned implementation | P3 | The exact `skeleton_v0.zip` and published hash | Edit only the P3 marked region; implement A4; verify A5/A6; check A0 and A4–A6 | P3-region patch/diff; complete check output for `a0_full`, `a4_numeric`, `a5_no_instnorm`, `a6_no_padfix`; total/effective parameter counts; warnings | All four checks pass and the diff contains no changes outside the P3 region |
@@ -848,8 +909,11 @@ Give code, the exact commands to run, and what the expected check output should 
 
 ### Person 1
 ```text
-You are the protocol owner. Build skeleton v0 exactly as in section 7.1 from the existing layout:nlp:default
-tpu_nlp.py:
+You are the protocol owner. Before editing, retrieve and verify the Git-LFS historical archive exactly as described in
+section 5. Compare its layout_nlp_default/tpu_nlp.py (SHA-256
+1707c7c4b3926f1689de4d6145ca8b9ca8dbc07ba8aac250aaf22ee054f6b1fe) with any reconstructed source. Report every
+difference and resolve anything outside the planned protocol changes. Then build skeleton v0 exactly as in section 7.1
+from the verified authoritative layout:nlp:default implementation:
 - split SEED into DATA_SEED / TRAIN_SEED (stable sha256-based per-graph ids, never Python hash());
 - the exact evaluation-row rule (1b) and --stage manifest writing evaluation_manifest.npz, with train/rescore
   asserting their rows equal the manifest;

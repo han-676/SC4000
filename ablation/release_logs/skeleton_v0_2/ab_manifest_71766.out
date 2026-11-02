@@ -1,0 +1,21 @@
+job 71766 on TC1N06 at Mon Nov  2 04:20:51 PM +08 2026
+stage manifest fold 0 | VARIANT a0_full | changed none (A0) | torch 2.5.1+cu121 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_full
+graphs per fold: {0: 43, 1: 43, 2: 43, 3: 45, 4: 44} | families: 42
+  loaded 20/218
+  loaded 40/218
+  loaded 60/218
+  loaded 80/218
+  loaded 100/218
+  loaded 120/218
+  loaded 140/218
+  loaded 160/218
+  loaded 180/218
+  loaded 200/218
+  loaded 218/218
+per-fold input width n_dim: [30, 30, 30, 30, 30]
+wrote evaluation_manifest.npz (6.4 MB) and fold_manifest.csv (218 rows); re-read and verified
+  source_hash         6a9cb963e922b2140be8ef0b68a00cd5bd0d908267aba95fb1fb89da256b75db
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+MANIFEST OK

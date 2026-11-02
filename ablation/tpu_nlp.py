@@ -615,7 +615,7 @@ class Sizer:
             model.zero_grad(set_to_none=True)
             self.bpp = (torch.cuda.max_memory_allocated() - base) / (graphs[big].n * k)
             self.budget = GPU_MEM_FRACTION * GPU_GB * 1e9 / self.bpp
-    def k(self, g): return int(max(min(2, g.c), min(CONFIGS_PER_GRAPH, g.c, self.budget // g.n)))   # a one-config graph gets 1
+    def k(self, g): return int(max(1, min(CONFIGS_PER_GRAPH, g.c, self.budget // g.n)))
     def summary(self, graphs):
         ks = np.array([self.k(g) for g in graphs])
         return dict(min=int(ks.min()), median=float(np.median(ks)), mean=float(ks.mean()), max=int(ks.max()),

@@ -8,7 +8,7 @@ from importlib import metadata
 from pathlib import Path
 
 EXPECTED_PYTHON = "3.11.14"
-EXPECTED_TORCH_CUDA = "12.1"
+EXPECTED_TORCH_CUDA = "12.6"
 
 lock = Path(__file__).resolve().parent / "env_lock.txt"
 want = dict(l.strip().split("==", 1) for l in lock.read_text().splitlines() if l.strip() and not l.startswith("#"))
