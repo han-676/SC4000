@@ -1,0 +1,25 @@
+{
+  "fold": 3,
+  "best_epoch": 110,
+  "val_tau_final": 0.38812304219716365,
+  "ci95": [
+    0.28452491048021444,
+    0.4883355933631349
+  ],
+  "per_graph": {
+    "bert_classifier.2x2.fp32": 0.5616003736357013,
+    "inference_mlperf_ssd_1200_batch_1": 0.21519395354006893,
+    "inference_mlperf_ssd_1200_batch_128": 0.45815593156740747,
+    "inference_mlperf_ssd_1200_batch_2": 0.4826464913467287,
+    "mlperf_nmt_batch_64": 0.31425141713904636,
+    "mlperf_resnet": 0.4546417694787151,
+    "mlperf_ssd_1_shard_batch_8_fast_epoch": 0.25270492972156755,
+    "mlperf_ssd_2_shard_batch_8_fast_epoch": 0.2715567411359342,
+    "ncf.2x2.fp32": 0.5583899384211654,
+    "resnet50_3d.2x2.bf16": 0.09186851524573852,
+    "resnet_v2_50_batch_128": 0.5491532733133266,
+    "resnet_v2_50_batch_16": 0.7244143603423364,
+    "unet3d": 0.11102185367539084
+  },
+  "n_valid": 13
+}

@@ -1,0 +1,26 @@
+{
+  "fold": 2,
+  "best_epoch": 92,
+  "val_tau_final": 0.23057662570946347,
+  "ci95": [
+    0.11432212064235883,
+    0.35581836586675114
+  ],
+  "per_graph": {
+    "bert_squad.2x2.fp32": 0.315324195164262,
+    "efficientnet_b7_eval_batch_1": 0.29405160724498347,
+    "inception_v2_batch_128_train": 0.36526084542677945,
+    "inception_v2_batch_8_train": 0.666414137961848,
+    "mask_rcnn_resnet50.4x4.bf16.performance": 0.30969372874848344,
+    "mlperf_resnet_batch_128_1_shard": 0.18957151804577677,
+    "mnasnet_a1_batch_128": 0.06155259960333542,
+    "mnasnet_b1_batch_128": -0.023760600067026044,
+    "resnet_v2_152_batch_128": 0.37167727688455005,
+    "resnet_v2_152_batch_64": 0.6509178562580742,
+    "transformer.2x2.fp32": 0.04667334593160963,
+    "transformer.4x4.bf16": 0.07206115551666896,
+    "transformer.4x4.fp16": 0.0692444609833086,
+    "mlperf_bert_batch_24_2x2": -0.160609367770166
+  },
+  "n_valid": 14
+}

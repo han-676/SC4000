@@ -1,0 +1,86 @@
+[
+  {
+    "epoch": 5,
+    "train_loss": 0.036563967703191265,
+    "validation": {
+      "all": {
+        "n_graphs": 676,
+        "raw_score": 0.9604969929967517,
+        "normalized_score": 0.9601736973049363
+      },
+      "no_train_twin": {
+        "n_graphs": 544,
+        "raw_score": 0.9556667489472133,
+        "normalized_score": 0.9554941101220185
+      },
+      "train_twin": {
+        "n_graphs": 132,
+        "raw_score": 0.980403453322123,
+        "normalized_score": 0.9794592687254459
+      }
+    }
+  },
+  {
+    "epoch": 10,
+    "train_loss": 0.02675561751525162,
+    "validation": {
+      "all": {
+        "n_graphs": 676,
+        "raw_score": 0.9637692183961698,
+        "normalized_score": 0.9633640981797809
+      },
+      "no_train_twin": {
+        "n_graphs": 544,
+        "raw_score": 0.9588821607222137,
+        "normalized_score": 0.9585650642927227
+      },
+      "train_twin": {
+        "n_graphs": 132,
+        "raw_score": 0.9839098197191402,
+        "normalized_score": 0.9831419348052326
+      }
+    }
+  },
+  {
+    "epoch": 15,
+    "train_loss": 0.022546346699975055,
+    "validation": {
+      "all": {
+        "n_graphs": 676,
+        "raw_score": 0.9653731050703037,
+        "normalized_score": 0.9651387272397443
+      },
+      "no_train_twin": {
+        "n_graphs": 544,
+        "raw_score": 0.961034995244978,
+        "normalized_score": 0.9608660724889337
+      },
+      "train_twin": {
+        "n_graphs": 132,
+        "raw_score": 0.9832513758655856,
+        "normalized_score": 0.9827472437885385
+      }
+    }
+  },
+  {
+    "epoch": 20,
+    "train_loss": 0.020062687713132556,
+    "validation": {
+      "all": {
+        "n_graphs": 676,
+        "raw_score": 0.9618467137478147,
+        "normalized_score": 0.9618604626805383
+      },
+      "no_train_twin": {
+        "n_graphs": 544,
+        "raw_score": 0.956318125520272,
+        "normalized_score": 0.9563635851016853
+      },
+      "train_twin": {
+        "n_graphs": 132,
+        "raw_score": 0.9846311985643551,
+        "normalized_score": 0.984514261187326
+      }
+    }
+  }
+]

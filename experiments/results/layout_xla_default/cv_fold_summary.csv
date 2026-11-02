@@ -1,0 +1,6 @@
+collection,fold,best_epoch,validate_graphs,final_tau,ci_low,ci_high,log
+layout:xla:default,0,132,14,0.3911,0.326,0.447,/tc1home/UG/vanthang001/tpu_xla_default/logs/xd_fold_69213.out
+layout:xla:default,1,142,14,0.3079,0.191,0.405,/tc1home/UG/vanthang001/tpu_xla_default/logs/xd_fold_69252.out
+layout:xla:default,2,68,14,0.294,0.237,0.354,/tc1home/UG/vanthang001/tpu_xla_default/logs/xd_fold_69217.out
+layout:xla:default,3,108,13,0.2681,0.177,0.365,/tc1home/UG/vanthang001/tpu_xla_default/logs/xd_fold_69255.out
+layout:xla:default,4,116,13,0.3996,0.325,0.467,/tc1home/UG/vanthang001/tpu_xla_default/logs/xd_fold_69226.out

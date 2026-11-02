@@ -1,0 +1,22 @@
+{
+  "collection": "layout:xla:default",
+  "completed_folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "fold_count": 5,
+  "held_out_graph_count": 68,
+  "parsed_graph_score_count": 68,
+  "graph_scores_complete": true,
+  "unweighted_fold_mean_tau": 0.33214,
+  "graph_count_weighted_fold_mean_tau": 0.3320897058823529,
+  "direct_graph_mean_tau": 0.3320691176470588,
+  "graph_median_tau": 0.37160000000000004,
+  "graph_population_std_tau": 0.16202167089743866,
+  "nonpositive_graph_count": 1,
+  "minimum_graph_tau": -0.2908,
+  "maximum_graph_tau": 0.5837
+}

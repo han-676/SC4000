@@ -1,9 +1,12 @@
 .venv/
 __pycache__/
+.DS_Store
 data/
 *.zip
 eda_out/
 submissions/
+outputs/
+experiments/runs/
 kaggle.json
 eda_log.txt
 prepare_log.txt

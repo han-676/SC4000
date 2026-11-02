@@ -1,0 +1,63 @@
+device cuda | torch 2.14.1+cu126 | smoke False
+loaded train: 1000/5709
+loaded train: 2000/5709
+loaded train: 3000/5709
+loaded train: 4000/5709
+loaded train: 5000/5709
+loaded train: 5709/5709
+loaded valid: 676/676
+epoch 1: loss 0.08929, train seconds 1.6
+epoch 2: loss 0.06088, train seconds 1.3
+epoch 3: loss 0.04907, train seconds 1.3
+epoch 4: loss 0.04120, train seconds 1.3
+epoch 5: loss 0.03656, train seconds 1.3
+validation epoch 5: {"all": {"n_graphs": 676, "raw_score": 0.9604969929967517, "normalized_score": 0.9601736973049363}, "no_train_twin": {"n_graphs": 544, "raw_score": 0.9556667489472133, "normalized_score": 0.9554941101220185}, "train_twin": {"n_graphs": 132, "raw_score": 0.980403453322123, "normalized_score": 0.9794592687254459}}
+epoch 6: loss 0.03362, train seconds 1.3
+epoch 7: loss 0.03099, train seconds 1.3
+epoch 8: loss 0.02837, train seconds 1.3
+epoch 9: loss 0.02815, train seconds 1.3
+epoch 10: loss 0.02676, train seconds 1.3
+validation epoch 10: {"all": {"n_graphs": 676, "raw_score": 0.9637692183961698, "normalized_score": 0.9633640981797809}, "no_train_twin": {"n_graphs": 544, "raw_score": 0.9588821607222137, "normalized_score": 0.9585650642927227}, "train_twin": {"n_graphs": 132, "raw_score": 0.9839098197191402, "normalized_score": 0.9831419348052326}}
+epoch 11: loss 0.02606, train seconds 1.3
+epoch 12: loss 0.02504, train seconds 1.3
+epoch 13: loss 0.02395, train seconds 1.3
+epoch 14: loss 0.02311, train seconds 1.3
+epoch 15: loss 0.02255, train seconds 1.3
+validation epoch 15: {"all": {"n_graphs": 676, "raw_score": 0.9653731050703037, "normalized_score": 0.9651387272397443}, "no_train_twin": {"n_graphs": 544, "raw_score": 0.961034995244978, "normalized_score": 0.9608660724889337}, "train_twin": {"n_graphs": 132, "raw_score": 0.9832513758655856, "normalized_score": 0.9827472437885385}}
+epoch 16: loss 0.02150, train seconds 1.3
+epoch 17: loss 0.02070, train seconds 1.3
+epoch 18: loss 0.02069, train seconds 1.3
+epoch 19: loss 0.01992, train seconds 1.3
+epoch 20: loss 0.02006, train seconds 1.3
+validation epoch 20: {"all": {"n_graphs": 676, "raw_score": 0.9618467137478147, "normalized_score": 0.9618604626805383}, "no_train_twin": {"n_graphs": 544, "raw_score": 0.956318125520272, "normalized_score": 0.9563635851016853}, "train_twin": {"n_graphs": 132, "raw_score": 0.9846311985643551, "normalized_score": 0.984514261187326}}
+{
+  "collection": "tile:xla",
+  "model": "pooled_graph_config_mlp",
+  "smoke": false,
+  "training_graphs": 5709,
+  "validation_graphs": 676,
+  "seed": 42,
+  "best_epoch": 15,
+  "validation": {
+    "all": {
+      "n_graphs": 676,
+      "raw_score": 0.9653731050703037,
+      "normalized_score": 0.9651387272397443
+    },
+    "no_train_twin": {
+      "n_graphs": 544,
+      "raw_score": 0.961034995244978,
+      "normalized_score": 0.9608660724889337
+    },
+    "train_twin": {
+      "n_graphs": 132,
+      "raw_score": 0.9832513758655856,
+      "normalized_score": 0.9827472437885385
+    }
+  },
+  "permutation_max_abs_difference": 0.0,
+  "elapsed_minutes": 1.0187612295150756,
+  "source_sha256": "72e487eba71f38e193fef6924cd3b0a842ee1c42308eb1207afc69693de9aa46",
+  "metric_status": "diagnostic; official normalization convention pending verification"
+}
+TILE BASELINE DONE
