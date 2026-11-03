@@ -402,11 +402,19 @@ class TGraphModel(nn.Module):
         self.f_in = nn.Sequential(nn.Linear(n_num + OP_EMB + 24 * CAT_EMB, HIDDEN), nn.GELU(), nn.Linear(HIDDEN, HIDDEN), nn.GELU())
         self.blocks = nn.ModuleList([Block(HIDDEN) for _ in range(N_BLOCKS)])
         self.f_out = nn.Linear(HIDDEN, 1)
+        assert CAT_ENCODING in ("embedding", "numeric"), f"unknown CAT_ENCODING {CAT_ENCODING!r}"
+        # A4: one shared scalar -> CAT_EMB projection for layout and config values (handoff 6.5). Built last, so every
+        # other parameter gets the same initial values as A0 for the same seed; absent in every other variant.
+        self.num_proj = nn.Linear(1, CAT_EMB) if CAT_ENCODING == "numeric" else None
+    def encode(self, codes):
+        """codes 0..6 (= value + 1, after the padding policy) -> (..., CAT_EMB): A0 embedding | A4 num_proj((code - 1) / 5)."""
+        if self.num_proj is None: return self.cat(codes)
+        return self.num_proj(((codes - 1).to(self.num_proj.weight.dtype) / 5).unsqueeze(-1))
     def forward(self, x, op, lay, A, ids, cfg):
         N, K = x.shape[0], cfg.shape[0]
-        static = torch.cat([x, self.op(op), self.cat(lay).reshape(N, -1)], -1)
+        static = torch.cat([x, self.op(op), self.encode(lay).reshape(N, -1)], -1)
         c = torch.zeros(N, K, 18 * CAT_EMB, device=x.device, dtype=static.dtype)
-        c[ids] = self.cat(cfg).reshape(K, len(ids), -1).transpose(0, 1).to(c.dtype)
+        c[ids] = self.encode(cfg).reshape(K, len(ids), -1).transpose(0, 1).to(c.dtype)
         h = self.f_in(torch.cat([static.unsqueeze(1).expand(N, K, -1), c], -1))
         for blk in self.blocks:
             h = checkpoint(blk, h, A, use_reentrant=False) if (GRAD_CKPT and self.training and torch.is_grad_enabled()) else blk(h, A)
