@@ -3,7 +3,13 @@
 The handoff (`TPUGRAPHS_ABLATION_TEAM_HANDOFF_v3_2.md`, the updated version from `main`) is the agreed plan. This
 file records what has actually happened and the decisions taken.
 
-## Current identities (skeleton v0.2)
+## Person 2 Phase 1 handoff (2026-11-03)
+
+P2 implemented A1/A3 and verified A2, editing only the P2 region. Baseline A0 passed (job 71946); patched A0/A1/A2/A3 all passed (jobs 71947–71950) on `vanthang001`'s V100 account. Patched source hash: `ee59dfb13d8d0f9fc03b9995a6d70e5a9449283d5934d6b84541eaaaec3416a2`. Data/fold/evaluation hashes below are unchanged.
+
+Handoff: `person2_phase1_handoff_v2.tar.gz`, SHA-256 `cbda60c8b608c1aee8c7db990810f85b251b9b0f6c68baccdd5f9218bb1bbfd3`. It includes the region patch, tested source and all six check logs, including the initial terminal cleanup failure. See `PERSON2_PHASE1.md` for full evidence and merge instructions. Next: P1 integrates P2/P3, runs freeze checks and publishes frozen v1. Official training has not started.
+
+## Published baseline identities (skeleton v0.2; unchanged ZIP)
 | Identity | Value |
 |---|---|
 | `source_hash` | `7ba0feb24aa0f34cfcd64d47ab9bac2a6143861f0a9ca4ffb882fafa5e72099b` (v0 / v0.1: `6a9cb963e922…`) |

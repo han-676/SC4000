@@ -386,12 +386,14 @@ class Block(nn.Module):
     def forward(self, e, A):
         N, K, H = e.shape
         z = self.norm(e)
-        nb = torch.sparse.mm(A, self.f1(z).reshape(N, K * H).to(A.dtype)).reshape(N, K, H).to(z.dtype)
+        if USE_EDGES:
+            nb = torch.sparse.mm(A, self.f1(z).reshape(N, K * H).to(A.dtype)).reshape(N, K, H).to(z.dtype)
+        else:
+            nb = torch.zeros_like(z)
         s = F.normalize(self.f2(torch.cat([z, nb], -1)), dim=-1)
         eta = s * self.se(s) if self.se is not None else s
-        if CROSS_ATTN:
-            eta = torch.cat([eta, eta * torch.softmax(eta / self.T, dim=1)], -1)
-        return e + self.act(self.merge(eta))
+        cross = eta * torch.softmax(eta / self.T, dim=1) if CROSS_ATTN else torch.zeros_like(eta)
+        return e + self.act(self.merge(torch.cat([eta, cross], -1)))
     # <<< P2 REGION <<<
 
 class TGraphModel(nn.Module):

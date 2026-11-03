@@ -3,6 +3,8 @@
 Implements handoff v3.2 (`TPUGRAPHS_ABLATION_TEAM_HANDOFF_v3_2.md`; read it first). Person 1 owns everything
 outside the two marked regions in `tpu_nlp.py`.
 
+**2026-11-03: Person 2 Phase 1 complete.** The working `tpu_nlp.py` now includes the P2 implementation of A1/A3; A2 was verified. Original A0 and all four patched development checks passed on TC1. See `PERSON2_PHASE1.md` for job IDs, identities, parameter counts, warnings and handoff instructions. The tested source, region patch and complete logs are in `person2_phase1_handoff_v2.tar.gz` (SHA-256 `cbda60c8b608c1aee8c7db990810f85b251b9b0f6c68baccdd5f9218bb1bbfd3`). Person 1 must merge P2/P3 and publish frozen v1 before official training.
+
 ## Files
 | File | What |
 |---|---|
@@ -62,7 +64,7 @@ manifests and identities).
   never overwritten.
 - Train and rescore assert that their evaluation rows and scoring permutations equal `evaluation_manifest.npz`.
 - `check` runs the structural gradient check of section 6.7 (`INACTIVE_ATOL=1e-7`, `ACTIVE_MIN=1e-10`). In skeleton
-  v0, `a1_no_cross` / `a3_no_edges` / `a4_numeric` fail it until the P2/P3 regions are implemented; that is expected.
+  v0.2 ZIP, `a1_no_cross` / `a3_no_edges` / `a4_numeric` fail it until the P2/P3 regions are implemented; that is expected. The current P2 development source passes A0–A3; A4 remains Person 3's work.
 
 ## Persons 2 and 3 (on skeleton v0)
 ```bash
