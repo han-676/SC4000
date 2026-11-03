@@ -27,7 +27,7 @@ warnings.filterwarnings("ignore")
 pd.set_option("display.width", 220)
 
 BASE = Path(__file__).resolve().parent
-DATA_DIR = BASE / "data"            # contains npz/layout/nlp/default/{train,valid,test} (+ sample_submission.csv)
+DATA_DIR = BASE.parent / "data"     # P3 dev copy (p3/): data is the sibling folder ablation/data, not p3/data
 MANIFEST_P = BASE / "evaluation_manifest.npz"
 FOLD_P = BASE / "fold_manifest.csv"
 VARIANT = "a0_full"

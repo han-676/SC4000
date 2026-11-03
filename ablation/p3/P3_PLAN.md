@@ -1,7 +1,8 @@
 # Person 3 plan: A4 (`a4_numeric`), A5 (`a5_no_instnorm`), A6 (`a6_no_padfix`)
 
 Status: **approved 2026-11-03 (D1 last, D2 `encode()` helper, branch `p3/a4-numeric`, static checks only, so
-the section 4 item 2 CPU test is skipped). Implemented; track progress in `P3_PROGRESS.md`.** Base: skeleton v0.2
+the section 4 item 2 CPU test is skipped). Implemented; track progress in `P3_PROGRESS.md`. Since 2026-11-03 15:00 all P3 files live in `ablation/p3/`
+and TC1 verification uses `p3/p3_verify.sh`, which supersedes the `~/p3_dev` commands in section 5.** Base: skeleton v0.2
 (`source_hash 7ba0feb2…`, zip sha256 `0bb5b4c2…`). Plan follows handoff v3.2, sections 6.5–6.7, 7.2, 8–11.
 
 ## 0. Pre-coding findings (conflict check)
