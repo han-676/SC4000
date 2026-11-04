@@ -4,6 +4,8 @@ The handoff (`TPUGRAPHS_ABLATION_TEAM_HANDOFF_v3_2.md`, the updated version from
 file records what has actually happened and the decisions taken.
 
 ## Frozen v2 (2026-11-04)
+Package: `frozen_v2.zip`, SHA-256 `fa91d6d9a56427b54b60e5b85a0f7cf75457814c60bc9b38bd9b69216ef43931`, tag `frozen-v2`. Verified from a fresh extraction: `RELEASE_SHA256` OK, `ENV OK`, `IDENTITY ALL OK` (18 presets), A0 `CHECK OK` with the four hashes below (job 72199).
+
 A3 is removed: no `USE_EDGES`, no A3 presets or accounting, message passing unconditional (`A3_REMOVAL.md`). 8 mandatory runs, 18 presets. P2's official order is A1 → A2. Frozen v1 is preserved as history; its logs do not certify v2. Official training has not started.
 
 | Identity | Value |
