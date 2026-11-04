@@ -1,6 +1,6 @@
 # Person 1: A3 removal and frozen-v2 release
 
-Status: implementation prepared on 2026-11-04; TC1 numerical checks and release are pending.
+Status: implemented, verified on TC1 and released as `frozen_v2.zip` on 2026-11-04. Results are in `PROGRESS.md`; the procedure below is kept as the record.
 This document accompanies the amended `TPUGRAPHS_ABLATION_TEAM_HANDOFF_v3_2.md`.
 
 ## What changed

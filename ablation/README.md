@@ -3,7 +3,7 @@
 Implements handoff v3.2 (`TPUGRAPHS_ABLATION_TEAM_HANDOFF_v3_2.md`; read it first). Person 1 owns everything
 outside the two marked regions in `tpu_nlp.py`.
 
-**2026-11-04: A3-removal candidate prepared; frozen v2 is not yet published.** The working source retains A1/A2/A4/A5/A6 with message passing always enabled. The original `frozen_v1.zip` and its 21-preset evidence remain unchanged. Do not start official runs from the current candidate or the old-scope package. Person 1 must validate and publish frozen v2; see `A3_REMOVAL.md`.
+**2026-11-04: frozen v2 is verified and published (`frozen_v2.zip`, tag `frozen-v2`).** It removes A3 and retains A1/A2/A4/A5/A6 with message passing always enabled. All freeze checks passed; evidence is in `release_logs/`. Official runs use this package only, and nobody edits the source. Frozen v1 and its 21-preset evidence are preserved as history; do not train from it. See "Frozen v2: approved commands" below and `A3_REMOVAL.md`.
 
 ## Files
 | File | What |
@@ -63,16 +63,29 @@ manifests and identities).
 - Every job writes its own `out_<V>/runs/fold<K>_<jobid>.json`. Rescore files `rescore/chunk<C>_tta<T>.json` are
   never overwritten.
 - Train and rescore assert that their evaluation rows and scoring permutations equal `evaluation_manifest.npz`.
-- `check` runs the structural gradient check with `INACTIVE_ATOL=1e-7`, `ACTIVE_MIN=1e-10`. Historical frozen-v1 checks are recorded in `PROGRESS.md`; candidate-v2 GPU checks are pending.
+- `check` runs the structural gradient check with `INACTIVE_ATOL=1e-7`, `ACTIVE_MIN=1e-10`. Frozen v2 passes it for all 8 mandatory presets and the 2 seed-1 smoke checks (`PROGRESS.md`).
 
-## Candidate v2: release procedure
+## Frozen v2: approved commands
 
-Current candidate `source_hash`: `b15b0032af61f9315d94f55bdb10a2b218f3e8c982495aaa77a1ae91c0bdb0e3`.
-Data/fold/evaluation hashes and the environment lock are unchanged. Full instructions and the historical frozen-v1 checksum are in `A3_REMOVAL.md`.
+Published identities (every hash must match, otherwise stop and tell Person 1):
+```text
+source_hash         b15b0032af61f9315d94f55bdb10a2b218f3e8c982495aaa77a1ae91c0bdb0e3
+data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+```
+Preflight (everyone, own TC1 account, fresh directory):
+```bash
+unzip frozen_v2.zip -d ~/frozen_v2 && cd ~/frozen_v2/tpu_ablation && sed -i 's/\r$//' *.sh tests/*.sh
+sha256sum -c RELEASE_SHA256.txt --quiet        # before adding data
+# canonical data in data/npz/layout/nlp/default/{train,valid,test} + data/sample_submission.csv
+bash setup_env.sh                              # ENV OK
+bash check_variant.sh a0_full </dev/null       # CHECK OK and the 4 hashes above
+bash check_variant.sh <each assigned variant> </dev/null
+```
+`check_freeze_v2.sh` and `tests/test_scope.py` are Person 1's release checks. They need `frozen_v1.zip` beside `tpu_nlp.py`, which this package does not ship, so they are not part of the preflight.
 
-Person 1 runs `bash check_freeze_v2.sh` on TC1 (18 CPU identities, 8 mandatory GPU checks plus A1/A4 seed-1 smoke checks). Then compare A0 against skeleton v0.2 on the same GPU. Publish `frozen_v2.zip` with its actual checksum and all check logs only after every gate passes. Never overwrite frozen v1.
-
-After publication, each teammate extracts frozen v2 into a fresh directory, verifies `RELEASE_SHA256.txt`, provides canonical data, runs `bash setup_env.sh`, and checks A0 plus assigned variants with `</dev/null`. All four identities must equal the new publication. Do not train from a patched development copy.
+Do not train from a patched development copy.
 
 | Person | Official order after frozen-v2 preflight |
 |---|---|

@@ -1,0 +1,17 @@
+srun: job 72198 queued and waiting for resources
+srun: job 72198 has been allocated resources
+TC1N01
+Tesla V100-PCIE-32GB, GPU-aced1121-c263-45e8-b024-c1d0f411c4b1, 32768 MiB
+stage a0dump fold 0 | VARIANT a0_full | changed none (A0) | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/freeze_v2/candidate/ablation/a0_audit_v2.xvQBuL/tpu_ablation/out_a0_full
+  a0dump: 3/3 | 0.0 min | ETA 0.0 min | configs in RAM 0.0 GB
+A0 dump (a0_full, graphs ['small_bert_bert_en_uncased_L-2_H-512_A-8_batch_size_32_test', 'small_bert_bert_en_uncased_L-2_H-512_A-8_batch_size_64_test', 'small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_16_test']) -> /tc1home/UG/giahan001/freeze_v2/candidate/ablation/a0_audit_v2.xvQBuL/a0_reference.pt
+stage a0dump fold 0 | VARIANT a0_full | changed none (A0) | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/freeze_v2/candidate/ablation/out_a0_full
+  a0dump: 3/3 | 0.0 min | ETA 0.0 min | configs in RAM 0.0 GB
+A0 dump (a0_full, graphs ['small_bert_bert_en_uncased_L-2_H-512_A-8_batch_size_32_test', 'small_bert_bert_en_uncased_L-2_H-512_A-8_batch_size_64_test', 'small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_16_test']) -> /tc1home/UG/giahan001/freeze_v2/candidate/ablation/a0_audit_v2.xvQBuL/a0_candidate.pt
+v0: /tc1home/UG/giahan001/freeze_v2/candidate/ablation/a0_audit_v2.xvQBuL/a0_reference.pt (source 7ba0feb24aa0, a0_full) | v1: /tc1home/UG/giahan001/freeze_v2/candidate/ablation/a0_audit_v2.xvQBuL/a0_candidate.pt (source b15b0032af61, a0_full)
+  scores small_bert_bert_en_uncased_L-2_H-512_A-8_batch_size_32_test: max |diff| 0.00e+00 -> OK
+  scores small_bert_bert_en_uncased_L-2_H-512_A-8_batch_size_64_test: max |diff| 0.00e+00 -> OK
+  scores small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_16_test: max |diff| 0.00e+00 -> OK
+  after one training step: max |diff| 0.00e+00 (op.weight) -> OK
+tolerances: scores {'rtol': 1e-05, 'atol': 1e-06} | one step {'rtol': 0.0001, 'atol': 1e-06}
+A0 UNCHANGED

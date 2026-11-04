@@ -3,11 +3,33 @@
 The handoff (`TPUGRAPHS_ABLATION_TEAM_HANDOFF_v3_2.md`, the updated version from `main`) is the agreed plan. This
 file records what has actually happened and the decisions taken.
 
-## A3-removal candidate (2026-11-04; validation pending)
+## Frozen v2 (2026-11-04)
+A3 is removed: no `USE_EDGES`, no A3 presets or accounting, message passing unconditional (`A3_REMOVAL.md`). 8 mandatory runs, 18 presets. P2's official order is A1 → A2. Frozen v1 is preserved as history; its logs do not certify v2. Official training has not started.
 
-The working integration source now removes the edge switch and all A3 presets/accounting. Message passing is unconditional. Source hash: `b15b0032af61f9315d94f55bdb10a2b218f3e8c982495aaa77a1ae91c0bdb0e3`. `identity_all.sh` and `ablation_table.py` now agree on 8 mandatory runs / 18 presets. P2's official order becomes A1 → A2.
+| Identity | Value |
+|---|---|
+| `source_hash` | `b15b0032af61f9315d94f55bdb10a2b218f3e8c982495aaa77a1ae91c0bdb0e3` |
+| `data_manifest_hash` | `74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9` |
+| `fold_hash` | `c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d` |
+| `eval_hash` | `e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a` |
 
-This is a new candidate for **frozen v2**, not a published or GPU-validated release. Existing frozen-v1 logs below refer only to their original source hash; they do not certify this candidate. Person 1 must run `check_freeze_v2.sh`, same-GPU A0 equivalence, create frozen_v2.zip and verify a fresh extraction. See `A3_REMOVAL.md`. Original archives, manifests, environments and historical P2/P3 evidence remain intact. Official training remains pending.
+Results from a fresh candidate directory built from commit `9f75260` (`release_logs/frozen_v2/`; Tesla V100-PCIE-32GB, torch 2.14.1+cu126). Every step passed on its first run:
+- `check_freeze_v2.sh` exit 0: `ENV OK`, `SCOPE OK`, `MODEL STRUCTURE OK` (equivalent to frozen v1 with edges enabled; manifests and environment unchanged), `WRAPPER TESTS OK`, `IDENTITY ALL OK` (18 presets, 4 distinct hash lines).
+- `A0 UNCHANGED` (job 72198, skeleton v0.2 `7ba0feb2…` vs v2 `b15b0032…`, one allocation on TC1N01): scores and parameters after one step differ by 0.00e+00.
+- 10 full GPU checks, all `CHECK OK`, all on TC1N01, each with a diff of exactly its preset keys:
+
+| Variant | Job | Total / effective | Inactive \|grad\| max | Smallest active \|grad\| sum |
+|---|---:|---|---|---|
+| a0_full | 72186 | 795,999 / 795,998 | 5.960e-08 | 6.287e-09 |
+| a0_seed1 | 72187 | 795,999 / 795,998 | 5.960e-08 | 2.104e-09 |
+| a0_seed2 | 72188 | 795,999 / 795,998 | 5.960e-08 | 2.633e-10 |
+| a1_no_cross | 72189 | 795,999 / 664,924 | 5.960e-08 | 1.652e-05 |
+| a2_no_se | 72190 | 762,655 / 762,654 | 5.960e-08 | 2.786e-08 |
+| a4_numeric | 72191 | 796,007 / 795,978 | 5.960e-08 | 2.028e-10 |
+| a5_no_instnorm | 72193 | 794,975 / 794,974 | 5.960e-08 | 1.016e-10 |
+| a6_no_padfix | 72194 | 795,999 / 795,998 | 5.960e-08 | 2.581e-09 |
+| a1_no_cross_seed1 | 72195 | 795,999 / 664,924 | 5.960e-08 | 1.130e-05 |
+| a4_numeric_seed1 | 72196 | 796,007 / 795,978 | 5.960e-08 | 9.649e-10 |
 
 ## Frozen v1 (2026-11-04; historical scope including A3)
 Package: `frozen_v1.zip`, SHA-256 `f83457e08a23981a3f60385c29bc71111dc53ece4e050066064f18747972f08f`, tag `frozen-v1`. Verified from a fresh unpack: `RELEASE_SHA256` OK, `IDENTITY ALL OK`, A0 `CHECK OK` with the four hashes below (job 72144).
