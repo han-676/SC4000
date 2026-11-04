@@ -4,6 +4,8 @@ The handoff (`TPUGRAPHS_ABLATION_TEAM_HANDOFF_v3_2.md`, the updated version from
 file records what has actually happened and the decisions taken.
 
 ## Frozen v1 (2026-11-04)
+Package: `frozen_v1.zip`, SHA-256 `f83457e08a23981a3f60385c29bc71111dc53ece4e050066064f18747972f08f`, tag `frozen-v1`. Verified from a fresh unpack: `RELEASE_SHA256` OK, `IDENTITY ALL OK`, A0 `CHECK OK` with the four hashes below (job 72144).
+
 Skeleton v0.2 + `person2_region.patch` + `p3/p3_region.patch`. Patch order does not matter (same result both ways) and all changed lines are inside the two marked regions. Official training has not started.
 
 | Identity | Value |
