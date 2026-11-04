@@ -1,5 +1,7 @@
 # Source comparison: historical nlp:default vs the ablation source
 
+This is the retained skeleton-v0.2 provenance audit (source hash recorded below). The current A3-removal candidate and its validation/release status are documented in `A3_REMOVAL.md` and `PROGRESS.md`; the audit below does not claim GPU validation of that candidate.
+
 Required by handoff v3.2 (updated on `main`, changes #34–#35; section 5 "Historical reference archive", phase 0).
 
 ## Inputs, verified

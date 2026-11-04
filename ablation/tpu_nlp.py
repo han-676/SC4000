@@ -53,7 +53,6 @@ LAYOUT_PAD_FIX = True               # node_feat[134:140] slots beyond the tensor
 CAT_ENCODING = "embedding"          # "embedding" (A0) | "numeric" (A4, P3 region)
 # graph + model (Parts 6-7)
 ADJ_MODE = "sage_sum"
-USE_EDGES = True                    # False = A3: neighbour aggregates replaced by zeros (P2 region)
 HIDDEN = 256; N_BLOCKS = 2; OP_EMB = 16; CAT_EMB = 4
 SELF_ATTN = True; CROSS_ATTN = True; INST_NORM = True; GRAD_CKPT = True
 # training (Parts 8-10)
@@ -78,7 +77,6 @@ A0_SETTINGS = {k: globals()[k] for k in SETTING_NAMES}
 ABLATIONS = {                                   # the single intended change of each A-variant
     "a1_no_cross":    {"CROSS_ATTN": False},
     "a2_no_se":       {"SELF_ATTN": False},
-    "a3_no_edges":    {"USE_EDGES": False},
     "a4_numeric":     {"CAT_ENCODING": "numeric"},
     "a5_no_instnorm": {"INST_NORM": False},
     "a6_no_padfix":   {"LAYOUT_PAD_FIX": False},
@@ -90,15 +88,13 @@ for name, change in ABLATIONS.items():
     VARIANTS[name] = dict(change)                                        # mandatory (seed 42)
     for s in REPEAT_SEEDS:
         VARIANTS[f"{name}_seed{s}"] = {**change, "TRAIN_SEED": s}        # optional repeats, exist from day 1
-BASE_OF = lambda v: re.sub(r"_seed\d+$", "", v)                          # "a3_no_edges_seed1" -> "a3_no_edges"
-MANDATORY = ["a0_full", "a0_seed1", "a0_seed2"] + list(ABLATIONS)        # the 9 required runs
+BASE_OF = lambda v: re.sub(r"_seed\d+$", "", v)                          # "a1_no_cross_seed1" -> "a1_no_cross"
+MANDATORY = ["a0_full", "a0_seed1", "a0_seed2"] + list(ABLATIONS)        # the 8 required runs
 
 # section 6.7: (parameter-name pattern, column slice or None for the whole tensor)
 INACTIVE_BASE = [("f_out.bias", None)]                                   # cancels in the pairwise loss
 INACTIVE_EXTRA = {
     "a1_no_cross": [("blocks.*.T", None), ("blocks.*.merge.weight", ("cols", HIDDEN, 2 * HIDDEN))],
-    "a3_no_edges": [("blocks.*.f1.weight", None), ("blocks.*.f1.bias", None),
-                    ("blocks.*.f2.weight", ("cols", HIDDEN, 2 * HIDDEN))],
     "a4_numeric":  [("cat.weight", None)],
 }
 inactive_for = lambda v: INACTIVE_BASE + INACTIVE_EXTRA.get(BASE_OF(v), [])
@@ -382,14 +378,11 @@ class Block(nn.Module):
         self.T = nn.Parameter(torch.ones(1))
         self.merge = nn.Linear(2 * H, H); self.act = nn.GELU()       # always 2H: A1 zero-fills the cross half (handoff 6.2)
 
-    # >>> P2 REGION A1/A3: Block.forward (cross zero-fill, neighbour zero-fill) >>>
+    # >>> P2 REGION A1: Block.forward (cross zero-fill) >>>
     def forward(self, e, A):
         N, K, H = e.shape
         z = self.norm(e)
-        if USE_EDGES:
-            nb = torch.sparse.mm(A, self.f1(z).reshape(N, K * H).to(A.dtype)).reshape(N, K, H).to(z.dtype)
-        else:
-            nb = torch.zeros_like(z)
+        nb = torch.sparse.mm(A, self.f1(z).reshape(N, K * H).to(A.dtype)).reshape(N, K, H).to(z.dtype)
         s = F.normalize(self.f2(torch.cat([z, nb], -1)), dim=-1)
         eta = s * self.se(s) if self.se is not None else s
         cross = eta * torch.softmax(eta / self.T, dim=1) if CROSS_ATTN else torch.zeros_like(eta)

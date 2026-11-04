@@ -1,9 +1,9 @@
 # TpuGraphs TGraph Ablation Study: Team Handoff v3.2
 
-**Status:** execution plan for the ablation phase. **This file replaces v1, v2, v3 and v3.1.**
+**Status:** execution plan for the ablation phase, amended 2026-11-04 to remove A3. **This amended v3.2 is the authoritative plan; do not use the reviewed v3.3 draft. This file replaces v1, v2, v3 and v3.1.**
 **Audience:** three teammates and the AI assistants helping them.
 **Primary collection:** `layout:nlp:default`
-**Main study:** leave-one-out ablation A0–A6, plus a seed-noise reference (A0 × 3 seeds).
+**Main study:** reference A0 and leave-one-out ablations A1, A2, A4, A5, A6, plus a seed-noise reference (A0 × 3 seeds).
 
 > Give this entire document to each teammate's AI before asking it to edit code or prepare jobs. The AI must read it
 > fully. Humans run experiments on the TC1 SLURM cluster. The AI writes and reviews code, job scripts, checks and
@@ -21,7 +21,7 @@
 | 3 | A0 is always **rerun from the frozen source** | Avoids a long audit of the old 0.558 run. The old run remains a reference only. |
 | 4 | Variants defined once in a `VARIANTS` preset table; `--set VARIANT=x` applies the flags | The folder name and the actual change can never disagree. |
 | 5 | `EVAL_CHUNK=64`, `CONFIGS_PER_GRAPH=64` written as defaults in the frozen source | No command has to remember an override. |
-| 6 | A1 (no cross-attention) **keeps tensor shapes** (zero-fill) | Same rule as A3/A4: remove information, not capacity. |
+| 6 | A1 (no cross-attention) **keeps tensor shapes** (zero-fill) | Same rule as A4: remove information, not capacity. |
 | 7 | A4 rule for non-configurable nodes + label "configs + layout" | The projection bias would otherwise change non-configurable nodes as well. |
 | 8 | Per-variant list of modules allowed to get zero gradient | The gradient check would otherwise fail on correct code. |
 | 9 | Skeleton-first workflow with marked edit regions | Persons 2 and 3 never edit the same lines as Person 1 or each other. |
@@ -58,14 +58,24 @@
 | # | Change | Why |
 |---|---|---|
 | 27 | `f_out.bias` is listed as structurally inactive in **every** variant, A0 included. The architecture is unchanged. | The pairwise loss only sees score differences, (sᵢ+b) − (sⱼ+b) = sᵢ − sⱼ, so the output bias always gets exactly zero gradient. Without this, A0's gradient check fails. |
-| 28 | Seed-repeat presets `<variant>_seed1` / `_seed2` exist for every A1–A6 in the frozen source (generated, not typed). They're **optional to run**. | Otherwise a later rerun of an inconclusive variant would need a new source hash, which the analysis refuses to compare |
+| 28 | Seed-repeat presets `<variant>_seed1` / `_seed2` exist for each retained ablation in the frozen source (generated, not typed). They're **optional to run**. | Otherwise a later rerun of an inconclusive variant would need a new source hash, which the analysis refuses to compare |
 | 29 | `fold_manifest.csv` (graph, family, fold) ships with the package. `fold_hash` = its sha256, and the family label is also stored in `evaluation_manifest.npz`. | The family bootstrap and family-level Wilcoxon test must use the exact `family()` mapping that built the folds |
 | 30 | Structural gradient checks use explicit numerical tolerances, printed in the check output | A mathematically zero GPU reduction, especially `f_out.bias`, may contain negligible floating-point residue |
 | 31 | Result archives include both `evaluation_manifest.npz` and `fold_manifest.csv` | Every returned archive must independently contain the exact evaluation rows, families and folds needed for analysis |
-| 32 | Full GPU checks cover the 9 mandatory variants plus 2 representative optional repeats; all 21 presets receive CPU identity validation | Optional repeats use the same architecture paths, so 21 full GPU checks would add hours without materially increasing coverage |
+| 32 | Full GPU checks cover the 8 mandatory variants plus 2 representative optional repeats; all 18 presets receive CPU identity validation | Optional repeats use the same architecture paths, so 18 full GPU checks would add hours without materially increasing coverage |
 | 33 | One consolidated phase-by-phase input/output contract is included after the timeline | Every teammate and AI can see exactly what must be received, returned and verified at each handoff |
 | 34 | The verified historical handoff archive is stored through Git LFS, with retrieval, checksum and extraction instructions | The plan alone is not an executable handoff; Person 1 also needs the exact historical NLP-default source and metadata |
 | 35 | Historical NLP-default `EVAL_CHUNK` corrected to 64 in the source itself, not a 128 default plus override | Direct inspection of the archived source and its SHA-256 manifest settled the earlier uncertainty |
+
+### Scope amendment (2026-11-04): A3 removed
+
+The current study omits A3 (no graph edges). Message passing stays enabled. This amendment preserves the v3.2 numerical tolerances, historical-source verification, two-manifest packaging and phase-by-phase input/output contract. The retained study has **8 mandatory runs**, **18 presets**, and **10 full GPU freeze checks** (8 mandatory plus `a1_no_cross_seed1` and `a4_numeric_seed1`); all 18 presets receive CPU identity validation.
+
+**Transition from completed work:** Person 2 completed A0/A1/A2/A3 development checks under the earlier v3.2 scope. Preserve `person2_phase1_handoff_v2.tar.gz` and its original source hash and logs. That archive is historical development evidence; its A3 check is not a mandatory study result. A1/A2 work remains usable, but the revised merged source must pass the freeze checks before official training.
+
+**Release target:** `frozen_v1.zip` already exists with A3 and must be preserved. The amended study requires a new `frozen_v2.zip`; its checksum is published only after validation.
+
+**Person 1 owns the protocol migration:** remove `USE_EDGES`, the `a3_*` presets and A3 inactive-parameter entries from the integration source; make neighbour aggregation unconditional; update `identity_all.sh`, `ablation_table.py`, release/check instructions and package documentation to the retained variants. In particular, analysis must require eight result archives rather than nine. These edits include shared code outside the P2 region, so Persons 2/3 must not perform them independently. Publish a new immutable package with its archive SHA-256 and source hash; retain the old packages. Verify the existing data/fold/evaluation identities and preserve them when unchanged. Run A0 equivalence against published skeleton v0.2 and the revised freeze checks. Do not restart completed skeleton work or regenerate unchanged manifests merely because A3 was removed.
 
 ---
 
@@ -92,9 +102,9 @@ This project predicts the relative runtime of compiler configurations in the Goo
 
 **Rules:**
 - **Never pick a "winning" variant** and call it the new model.
-- **Never change A0** after seeing A1–A6 results.
+- **Never change A0** after seeing results from the retained ablations.
 - **B-series studies** (training length, configs per step, config cap) are later, predeclared *design-sensitivity*
-  experiments. They aren't tuning, and they aren't part of A0–A6.
+  experiments. They aren't tuning, and they aren't part of the retained A-series.
 - **The optional additive ladder** must be called *incremental analysis*.
 
 ---
@@ -140,7 +150,7 @@ CONFIGS_PER_GRAPH=64  EVAL_CHUNK=64  FINAL_TTA=10  VAL_CONFIGS=1000  FINAL_VAL_C
 EPOCHS=50  EVAL_EVERY=2  MAX_CONFIGS=10000  PRUNE_HOPS=1  DEDUP=True  ADJ_MODE="sage_sum"
 HIDDEN=256  N_BLOCKS=2  OP_EMB=16  CAT_EMB=4
 SELF_ATTN=True  CROSS_ATTN=True  INST_NORM=True  LAYOUT_PAD_FIX=True  ADD_CFG_FLAG=True
-USE_EDGES=True  CAT_ENCODING="embedding"
+CAT_ENCODING="embedding"
 GPU_MEM_FRACTION=0.6  USE_AMP=False  GRAD_CKPT=True
 LR=1e-3  WEIGHT_DECAY=1e-5  WARMUP_FRAC=0.05  LR_MIN_FRAC=0.05  CLIP_NORM=1.0
 ```
@@ -251,17 +261,16 @@ A0 result: A0 must still be rerun from the final frozen ablation source.
 | A0″ | `a0_seed2` | `TRAIN_SEED=2` | P1 | seed noise only |
 | A1 | `a1_no_cross` | `CROSS_ATTN=False` | P2 | **existing switch must be changed to zero-fill** |
 | A2 | `a2_no_se` | `SELF_ATTN=False` | P2 | existing switch |
-| A3 | `a3_no_edges` | `USE_EDGES=False` | P2 | new |
 | A4 | `a4_numeric` | `CAT_ENCODING="numeric"` | P3 | new |
 | A5 | `a5_no_instnorm` | `INST_NORM=False` | P3 | existing switch |
 | A6 | `a6_no_padfix` | `LAYOUT_PAD_FIX=False` | P3 | existing switch |
 
-**Optional repeats:** every A1–A6 also has `<name>_seed1` and `<name>_seed2` presets: the same change, with
+**Optional repeats:** each retained ablation also has `<name>_seed1` and `<name>_seed2` presets: the same change, with
 `TRAIN_SEED` 1 or 2. They exist in the frozen source from the start but are run **only** for a variant found
 inconclusive (section 12).
 
-A0′ and A0″ are **not ablations**. They measure how much A0 itself moves when only the training seed changes. All seven
-A-rows go in the main table. Priority order affects scheduling only, never which rows are reported.
+A0′ and A0″ are **not ablations**. They measure how much A0 itself moves when only the training seed changes. All six
+A-rows (A0, A1, A2, A4, A5, A6) go in the main table. Priority order affects scheduling only, never which rows are reported.
 
 ### 6.1 General rule: remove information, not capacity
 Every variant keeps the same tensor shapes downstream of the change wherever possible, so the comparison measures the
@@ -290,13 +299,9 @@ numerical tolerance in section 6.7 and every other parameter module has a gradie
   ~16k parameters per block. Record the parameter count.
 - Nothing else changes.
 
-### 6.4 A3 contract (P2)
-Add `USE_EDGES=True`. When False:
-- keep the identical pruned node set, adjacency construction, and all static and configuration features;
-- in `Block.forward`, replace each neighbour aggregate `nb` with `torch.zeros_like(...)` of the **same shape**;
-- keep `f1`, `f2` and their shapes. `f1` then receives zero gradient, and so do the columns of `f2.weight` that
-  multiply the neighbour aggregate (section 6.7);
-- don't change pooling, loss, sampling, preprocessing or hidden size.
+### 6.4 Graph edges remain enabled
+Message passing is retained in every model. A3 is outside the current study; preserve the existing IDs A4–A6.
+Published edge-ablation findings are background evidence only, not measurements of our implementation.
 
 ### 6.5 A4 contract (P3)
 Add `CAT_ENCODING="embedding"`. The default path must reproduce the current model exactly (same parameters, same
@@ -346,7 +351,6 @@ For an inactive tensor or slice, the check passes when its gradient is `None` or
 | a0_* | – | 1 | – |
 | a1_no_cross | `blocks.*.T`; `blocks.*.merge.weight[:, H:2H]` | 1 + 2 × (1 + 65,536) = 131,075 | – |
 | a2_no_se | – | 1 | `blocks.*.se` (≈16.7k per block) |
-| a3_no_edges | `blocks.*.f1.weight`, `blocks.*.f1.bias`; `blocks.*.f2.weight[:, H:2H]` | 1 + 2 × (65,792 + 65,536) = 262,657 | – |
 | a4_numeric | `cat.weight` | 1 + 28 = 29 | – (`num_proj`, 8 elements, is added) |
 | a5_no_instnorm | – | 1 | `blocks.*.norm` (512 per block) |
 | a6_no_padfix | – | 1 | – |
@@ -425,7 +429,6 @@ Must contain:
    ABLATIONS = {                                   # the single intended change of each A-variant
        "a1_no_cross":    {"CROSS_ATTN": False},
        "a2_no_se":       {"SELF_ATTN": False},
-       "a3_no_edges":    {"USE_EDGES": False},
        "a4_numeric":     {"CAT_ENCODING": "numeric"},
        "a5_no_instnorm": {"INST_NORM": False},
        "a6_no_padfix":   {"LAYOUT_PAD_FIX": False},
@@ -437,22 +440,20 @@ Must contain:
        VARIANTS[name] = dict(change)                                        # mandatory (seed 42)
        for s in REPEAT_SEEDS:
            VARIANTS[f"{name}_seed{s}"] = {**change, "TRAIN_SEED": s}        # optional repeats, exist from day 1
-   BASE_OF = lambda v: re.sub(r"_seed\d+$", "", v)                          # "a3_no_edges_seed1" -> "a3_no_edges"
-   MANDATORY = ["a0_full", "a0_seed1", "a0_seed2"] + list(ABLATIONS)        # the 9 required runs
+   BASE_OF = lambda v: re.sub(r"_seed\d+$", "", v)                          # "a1_no_cross_seed1" -> "a1_no_cross"
+   MANDATORY = ["a0_full", "a0_seed1", "a0_seed2"] + list(ABLATIONS)        # the 8 required runs
 
    # section 6.7: (parameter-name pattern, column slice or None for the whole tensor)
    INACTIVE_BASE = [("f_out.bias", None)]                                   # cancels in the pairwise loss
    INACTIVE_EXTRA = {
        "a1_no_cross": [("blocks.*.T", None), ("blocks.*.merge.weight", ("cols", HIDDEN, 2 * HIDDEN))],
-       "a3_no_edges": [("blocks.*.f1.weight", None), ("blocks.*.f1.bias", None),
-                       ("blocks.*.f2.weight", ("cols", HIDDEN, 2 * HIDDEN))],
        "a4_numeric":  [("cat.weight", None)],
    }
    inactive_for = lambda v: INACTIVE_BASE + INACTIVE_EXTRA.get(BASE_OF(v), [])
    INACTIVE_ATOL = 1e-7
    ACTIVE_MIN = 1e-10
    ```
-   This gives 21 preset names: 3 A0 + 6 ablations + 12 optional seed repeats. All exist in the frozen source, so a
+   This gives 18 preset names: 3 A0 + 5 ablations + 10 optional seed repeats. All exist in the frozen source, so a
    repeat never needs a new `source_hash`.
 3. **Validator:** after parsing, effective settings = defaults + `VARIANTS[VARIANT]`.
    - **The allowed difference from A0** is exactly the keys of the preset: the ablated component, plus `TRAIN_SEED` for
@@ -519,13 +520,13 @@ Must contain:
    - the thresholds and observed inactive-gradient maximum / active-gradient minimum.
 
    It ends with `CHECK OK`.
-10. **New settings with defaults that don't change anything:** `USE_EDGES=True`, `CAT_ENCODING="embedding"`. The code
-    reads them but does nothing yet.
+10. **New setting with a default that does not change A0:** `CAT_ENCODING="embedding"`. The skeleton
+    reads it; Person 3 implements its numeric path.
 11a. **`Block.__init__`:** `self.merge = nn.Linear(2 * H, H)`, **unconditionally**. It no longer depends on
     `CROSS_ATTN`, so A0 and A1 build the same layers. A0 behaviour is unchanged, because A0 already uses 2H.
 11. **Marked regions,** the only places Persons 2 and 3 may edit:
     ```python
-    # >>> P2 REGION A1/A3: Block.forward (cross zero-fill, neighbour zero-fill) >>>
+    # >>> P2 REGION A1: Block.forward (cross zero-fill) >>>
     ...
     # <<< P2 REGION <<<
 
@@ -536,7 +537,7 @@ Must contain:
 12. **Job scripts:**
     - **`run_variant.sh <VARIANT>`:**
       1. runs `python tpu_nlp.py --stage prepare --set VARIANT=<VARIANT>` and **stops if it fails**;
-      2. only then submits the 2 fold lanes with `EXTRA="--set VARIANT=<VARIANT>"` and job name
+      2. only then submits one fold lane by default (0→1→2→3→4), with `EXTRA="--set VARIANT=<VARIANT>"` and job name
          `ab_<VARIANT>_f<FOLD>`, so logs are `logs/ab_<VARIANT>_f<FOLD>_<jobid>.out`.
 
       Note: `prepare` needs the evaluation manifest and parameter counts. It reads the manifest shipped in the package,
@@ -560,20 +561,20 @@ Person 1 publishes skeleton v0 as a zip plus its `source_hash`.
   (section 8).
 
 ### 7.3 Freeze (Person 1)
-1. Paste the two regions into skeleton v0 to get **frozen v1**.
+1. Merge the two owned regions and apply the central A3-removal migration described in the scope amendment to get **frozen v2**. Preserve the published skeleton v0.2 for the A0 equivalence comparison.
 2. Run the following freeze checks:
-   - **Full GPU checks:** all 9 names in `MANDATORY`, plus two representative combined repeat presets:
-     `a3_no_edges_seed1` and `a4_numeric_seed1`. Each must end with `CHECK OK`.
-   - **CPU preset/identity validation:** all 21 preset names. This builds each model, verifies the preset's exact
+   - **Full GPU checks:** all 8 names in `MANDATORY`, plus two representative combined repeat presets:
+     `a1_no_cross_seed1` and `a4_numeric_seed1`. Each must end with `CHECK OK`.
+   - **CPU preset/identity validation:** all 18 preset names. This builds each model, verifies the preset's exact
      setting diff, structural parameter accounting, output path, and immutable identity without running the expensive
      learning check.
-   - The generated repeat mechanism is shared by A1–A6, so the two combined GPU smoke checks cover both ownership
+   - The generated repeat mechanism is shared by the retained ablations, so the two combined GPU smoke checks cover both ownership
      regions while the CPU pass validates every optional name.
 
    Every checked preset must have:
    - identical `fold_hash`, `data_manifest_hash` and `eval_hash` across variants;
    - an effective-setting diff of exactly the preset keys.
-3. **Check that A0 is unchanged** by comparing frozen v1 with skeleton v0 on the same GPU. Load the same initial
+3. **Check that A0 is unchanged** by comparing frozen v2 with skeleton v0 on the same GPU. Load the same initial
    weights (same `TRAIN_SEED`), score the same 64 configs of 3 small graphs in eval mode, then require:
    - the same `state_dict` keys and shapes, and the same `param_count_total`;
    - `torch.allclose(scores_v1, scores_v0, rtol=1e-5, atol=1e-6)`;
@@ -581,12 +582,12 @@ Person 1 publishes skeleton v0 as a zip plus its `source_hash`.
 
    Bit-for-bit equality is **not** required: GPU sparse operations aren't deterministic.
 4. Publish:
-   - `frozen_v1.zip` (including `evaluation_manifest.npz`);
+   - `frozen_v2.zip` (including `evaluation_manifest.npz`);
    - `source_hash`, `data_manifest_hash`, `fold_hash`, `eval_hash`;
    - the approved command list and the check logs.
-4. **After the freeze, nobody edits the source.** If a real bug is found:
+5. **After the freeze, nobody edits the source.** If a real bug is found:
    - stop all variants;
-   - Person 1 fixes it centrally and publishes frozen v2;
+   - Person 1 fixes it centrally and publishes the next frozen version;
    - **every** affected output is invalidated and rerun, including A0.
 
 ---
@@ -604,28 +605,27 @@ Person 1 publishes skeleton v0 as a zip plus its `source_hash`.
 **Person 1 confirms on day 1:**
 ```bash
 sacctmgr show qos normal format=name,maxjobspu,maxsubmitpu,maxtrespu%30
-squeue -u $USER -o "%.10i %.20j %.2t %.10M %R"     # during a run: how many are R vs PD
+command squeue -u "$USER" -o "%.10i %.20j %.2t %.10M %R"     # during a run: how many are R vs PD
 ```
 
 **Plan for 1 running GPU per account.** If 2 run, everything simply finishes sooner.
 
-**One variant at a time per person:** `run_variant.sh` submits 2 jobs (1 running + 1 pending, or 2 running). Start the
-next variant only after `status.sh` shows 5/5 folds for the current one, so the submit limit is never exceeded.
+**One variant at a time per person:** `run_variant.sh` defaults to one sequential fold lane, leaving room for its successor within the two-submitted-job limit. Two lanes are allowed only after Person 1 confirms the account can accommodate successor submissions. Start the next variant only after `status.sh` shows 5/5 folds for the current one.
 
 **Setup checklist** (each person, while the code work is in progress):
-1. Upload `frozen_v1.zip` (when published) and unzip it to `~/tpu_ablation/`. Run `sed -i 's/\r$//' *.sh`.
+1. Upload `frozen_v2.zip` (when published) and unzip it to `~/tpu_ablation/`. Run `sed -i 's/\r$//' *.sh`.
 2. Upload the data: `~/tpu_ablation/data/npz/layout/nlp/default/{train,valid,test}/*.npz` and
    `~/tpu_ablation/data/sample_submission.csv`.
-3. Environment: run `bash setup_env.sh` once (ends with `ENV OK`) if `~/tpu_nlp/activate_env.sh` doesn't exist yet.
-4. Run `bash check_variant.sh a0_full`. The printed `source_hash`, `data_manifest_hash`, `fold_hash` and `eval_hash`
+3. Environment: run `bash setup_env.sh` (ends with `ENV OK`); it verifies an existing activation script or builds the locked environment. If versions differ, preserve the old environment and follow the setup diagnostic.
+4. Run `bash check_variant.sh a0_full </dev/null`. The printed `source_hash`, `data_manifest_hash`, `fold_hash` and `eval_hash`
    must equal Person 1's published values. **If any hash differs, stop and tell Person 1** (wrong file, partial upload
    or edited source).
-5. Run `bash check_variant.sh <each of your variants>`: `CHECK OK`, with the diff showing only the preset key.
+5. Run `bash check_variant.sh <each of your variants> </dev/null`: `CHECK OK`, with the diff showing only the preset key.
 
 **Submit:**
 ```bash
-cd ~/tpu_ablation && bash run_variant.sh a3_no_edges
-bash status.sh a3_no_edges
+cd ~/tpu_ablation && bash run_variant.sh a1_no_cross
+bash status.sh a1_no_cross
 ```
 
 ---
@@ -647,9 +647,9 @@ Person 1 must not:
 - exclude a result;
 - call C1/C2 component ablations.
 
-### Person 2: architecture (A3 → A1 → A2)
-Implements the P2 region (A1 zero-fill, A3 `USE_EDGES`) and runs `a3_no_edges`, `a1_no_cross`, `a2_no_se` from frozen
-v1 (≈ 11.25 GPU-h).
+### Person 2: architecture (A1 → A2)
+Implements the P2 region (A1 zero-fill), verifies A2, and runs `a1_no_cross`, `a2_no_se` from frozen
+v1 (≈ 7.5 GPU-h).
 
 Person 2 must not:
 - touch data preparation, encoding, folds, seeds, epochs or evaluation;
@@ -658,7 +658,7 @@ Person 2 must not:
 - drop a result that contradicts expectations.
 
 ### Person 3: features (A4 → A5 → A6)
-Implements the P3 region (A4 `CAT_ENCODING`) and runs `a4_numeric`, `a5_no_instnorm`, `a6_no_padfix` from frozen v1
+Implements the P3 region (A4 `CAT_ENCODING`) and runs `a4_numeric`, `a5_no_instnorm`, `a6_no_padfix` from frozen v2
 (≈ 11.25 GPU-h).
 
 Person 3 must not:
@@ -672,23 +672,23 @@ Person 3 must not:
 Day 1   P1: skeleton v0 published (zip + source_hash)
         P2, P3: account setup, data upload, env (section 8 steps 1-3 using skeleton v0)
 Day 1-2 P2: P2 region + checks  |  P3: P3 region + checks          (parallel)
-Day 2   P1: merge -> frozen v1, 9 mandatory GPU checks + 2 optional-repeat GPU smoke checks,
-        CPU identity validation for all 21 presets, publish hashes + commands
+Day 2   P1: merge -> frozen v2, 8 mandatory GPU checks + 2 optional-repeat GPU smoke checks,
+        CPU identity validation for all 18 presets, publish hashes + commands
 Day 2-4 P1: a0_full -> a0_seed1 -> a0_seed2
-        P2: a3_no_edges -> a1_no_cross -> a2_no_se
+        P2: a1_no_cross -> a2_no_se
         P3: a4_numeric -> a5_no_instnorm -> a6_no_padfix
         (one variant = 5 folds × ~0.75 h = 3.75 GPU-h; see the estimate below)
 Day 4-5 P1: C-series rescoring, collection, analysis, tables
 ```
 
-**Total training:** 9 runs × 5 folds × ~0.75 h ≈ **34 GPU-hours** (≈ 11.25 GPU-h per person). Wall time depends on
+**Total training:** 8 runs × 5 folds × ~0.75 h ≈ **30 GPU-hours** (P1/P3 ≈ 11.25 GPU-h each; P2 ≈ 7.5 GPU-h). Wall time depends on
 GPU concurrency, which must be confirmed first:
 
 | Situation | Wall time for the training phase |
 |---|---|
 | 3 accounts, **2 running GPUs each** (best case, unconfirmed) | ≈ 6–8 h |
 | 3 accounts, **1 running GPU each** (planning case; matches past runs) | ≈ 12–15 h |
-| GPUs limited project-wide or by a shared queue | 34+ h, plus queueing |
+| GPUs limited project-wide or by a shared queue | 30+ h, plus queueing |
 
 Add queue waiting time in every case. Partition load varies.
 
@@ -703,19 +703,19 @@ at phase boundaries; a shared live filesystem is not required.
 |---|---|---|---|---|---|
 | 0. Kickoff | P1 | This document; the verified Git-LFS historical archive and extracted `layout_nlp_default/tpu_nlp.py`; access to the canonical data and a TC1 account | Verify the archive checksum and historical source hash; compare it with any reconstruction; confirm the authoritative A0 starting implementation; then build the common protocol infrastructure in section 7.1 | A short source-comparison report; a versioned `skeleton_v0.zip`; its SHA-256 and `source_hash`; setup instructions; generated manifests; initial check logs | The historical source is accounted for, every unexplained difference is resolved, and P1 has published one identifiable skeleton archive and its hashes |
 | 0. Kickoff | P2, P3 | This document, role assignment, TC1 accounts and canonical data location | Read the whole document; prepare account/data/environment without editing the source | Setup status: account, data location and `ENV OK` (or an exact blocker) | Environment is ready and skeleton v0 has been received |
-| 1. Owned implementation | P2 | The exact `skeleton_v0.zip` and published hash | Edit only the P2 marked region; implement A1/A3; verify A2 behaviour; check A0 and A1–A3 | P2-region patch/diff; complete check output for `a0_full`, `a1_no_cross`, `a2_no_se`, `a3_no_edges`; total/effective parameter counts; warnings | All four checks pass and the diff contains no changes outside the P2 region |
+| 1. Owned implementation | P2 | The exact `skeleton_v0.zip` and published hash | Edit only the P2 marked region; implement A1; verify A2 behaviour; check A0, A1 and A2 | P2-region patch/diff; complete check output for `a0_full`, `a1_no_cross`, `a2_no_se`; total/effective parameter counts; warnings | All three checks pass and the diff contains no changes outside the P2 region |
 | 1. Owned implementation | P3 | The exact `skeleton_v0.zip` and published hash | Edit only the P3 marked region; implement A4; verify A5/A6; check A0 and A4–A6 | P3-region patch/diff; complete check output for `a0_full`, `a4_numeric`, `a5_no_instnorm`, `a6_no_padfix`; total/effective parameter counts; warnings | All four checks pass and the diff contains no changes outside the P3 region |
 | 1. Owned implementation | P1 | Published skeleton v0 | Remain protocol owner; answer contract questions; do not make unannounced changes to the skeleton while P2/P3 work | Any clarifications sent to both teammates; if the skeleton changes, a new versioned archive and hash | P2 and P3 have returned their owned diffs and checks |
-| 2. Merge and freeze | P1 | The two owned diffs, their check outputs and skeleton v0 | Review and merge only the marked regions; perform all freeze checks in section 7.3 | `frozen_v1.zip`; archive SHA-256; `source_hash`, `data_manifest_hash`, `fold_hash`, `eval_hash`; approved command list; full GPU and CPU identity check logs | Every required freeze check passes and the immutable package is published |
-| 2. Merge and freeze | P2, P3 | No new source; wait for P1's frozen package | Do not train from skeleton v0 or a locally patched copy | Acknowledgement that local development copies will not be used for official runs | Each has received `frozen_v1.zip` and its published identities |
-| 3. Preflight | P1, P2, P3 | The same `frozen_v1.zip`, canonical data, published identities and role-specific commands | Extract independently; run `setup_env.sh` if needed; run `check_variant.sh a0_full` and checks for every assigned variant; compare all identities | One preflight message per person containing account, package SHA-256, all four identity hashes, assigned variants and `CHECK OK` outputs | Every hash matches P1's publication and every assigned check ends with `CHECK OK`; otherwise stop |
+| 2. Merge and freeze | P1 | The two owned diffs, their check outputs and skeleton v0 | Review and merge the owned region patches; apply the central A3-removal migration; perform all freeze checks in section 7.3 | `frozen_v2.zip`; archive SHA-256; `source_hash`, `data_manifest_hash`, `fold_hash`, `eval_hash`; approved command list; full GPU and CPU identity check logs | Every required freeze check passes and the immutable package is published |
+| 2. Merge and freeze | P2, P3 | No new source; wait for P1's frozen package | Do not train from skeleton v0 or a locally patched copy | Acknowledgement that local development copies will not be used for official runs | Each has received `frozen_v2.zip` and its published identities |
+| 3. Preflight | P1, P2, P3 | The same `frozen_v2.zip`, canonical data, published identities and role-specific commands | Extract independently; run `setup_env.sh` if needed; run `check_variant.sh a0_full` and checks for every assigned variant; compare all identities | One preflight message per person containing account, package SHA-256, all four identity hashes, assigned variants and `CHECK OK` outputs | Every hash matches P1's publication and every assigned check ends with `CHECK OK`; otherwise stop |
 | 4. Mandatory training | P1 | Passed preflight | Run `a0_full`, then `a0_seed1`, then `a0_seed2` | Three local completed result folders, including checkpoints, histories, logs and `done_fold*.json` | Each variant has 5/5 folds complete |
-| 4. Mandatory training | P2 | Passed preflight | Run `a3_no_edges`, then `a1_no_cross`, then `a2_no_se` | Three local completed result folders, including checkpoints, histories, logs and `done_fold*.json` | Each variant has 5/5 folds complete |
+| 4. Mandatory training | P2 | Passed preflight | Run `a1_no_cross`, then `a2_no_se` | Two local completed result folders, including checkpoints, histories, logs and `done_fold*.json` | Each variant has 5/5 folds complete |
 | 4. Mandatory training | P3 | Passed preflight | Run `a4_numeric`, then `a5_no_instnorm`, then `a6_no_padfix` | Three local completed result folders, including checkpoints, histories, logs and `done_fold*.json` | Each variant has 5/5 folds complete |
 | 5. Result return | P1 | Three completed P1 result folders | Run `package_results.sh` for each variant and retain resume states on TC1 | `result_a0_full.zip`, `result_a0_seed1.zip`, `result_a0_seed2.zip`; each archive's SHA-256; three section-10 status messages | P1 verifies each archive manifest and the analysis owner can read all three archives |
-| 5. Result return | P2 | Three completed P2 result folders | Package each variant and retain resume states on TC1 | `result_a3_no_edges.zip`, `result_a1_no_cross.zip`, `result_a2_no_se.zip`; each archive's SHA-256; three status messages | P1 verifies each archive manifest and all hashes/identities match |
+| 5. Result return | P2 | Two completed P2 result folders | Package each variant and retain resume states on TC1 | `result_a1_no_cross.zip`, `result_a2_no_se.zip`; each archive's SHA-256; two status messages | P1 verifies each archive manifest and all hashes/identities match |
 | 5. Result return | P3 | Three completed P3 result folders | Package each variant and retain resume states on TC1 | `result_a4_numeric.zip`, `result_a5_no_instnorm.zip`, `result_a6_no_padfix.zip`; each archive's SHA-256; three status messages | P1 verifies each archive manifest and all hashes/identities match |
-| 6. Rescore and analysis | P1 | All nine valid result archives; A0 best checkpoints; manifests; frozen analysis code | Run C1/C2 rescoring; perform the section-12 identity checks and statistical analysis; do not select or discard results by score | C-series rescore JSON/logs; completed A0–A6 table; seed-variation report; family-bootstrap CIs; family-level Wilcoxon results; per-graph/last-epoch outputs; report-ready interpretation | Every mandatory row is populated from observed results and every archive passes the pre-check |
+| 6. Rescore and analysis | P1 | All eight valid result archives; A0 best checkpoints; manifests; frozen analysis code | Run C1/C2 rescoring; perform the section-12 identity checks and statistical analysis; do not select or discard results by score | C-series rescore JSON/logs; completed retained A-series table; seed-variation report; family-bootstrap CIs; family-level Wilcoxon results; per-graph/last-epoch outputs; report-ready interpretation | Every mandatory row is populated from observed results and every archive passes the pre-check |
 | 6. Rescore and analysis | P2, P3 | Questions or audit requests from P1, if any | Clarify job warnings or resend a corrupt/incomplete archive; do not rerun or filter a result without agreement | Corrected transfer or written explanation, only if requested | P1 confirms the handoff is readable and complete |
 
 **Preflight message template (one per person):**
@@ -736,9 +736,9 @@ Problems/warnings:    none | <exact details>
 different archive contents, data, folds, evaluation rows or source identities are not. Section 10 defines the exact
 contents and status message for every result archive.
 
-**Optional repeat phase (not part of mandatory completion):** if section 12 classifies an A1–A6 result as
+**Optional repeat phase (not part of mandatory completion):** if section 12 classifies a retained ablation result as
 inconclusive under one seed, P1 may authorize that variant's owner to run the already-frozen `<variant>_seed1` and
-`<variant>_seed2` presets. The input is the unchanged frozen v1 package plus P1's written authorization; the output is
+`<variant>_seed2` presets. The input is the unchanged frozen v2 package plus P1's written authorization; the output is
 two additional section-10-compliant result archives and status messages. No code or protocol change is allowed.
 
 ---
@@ -771,7 +771,7 @@ account. Resume states stay on the cluster until the study is finished.
   OneDrive folder).
 - **Post a status message:**
   ```text
-  Variant:            a3_no_edges
+  Variant:            a1_no_cross
   Account:            <username>
   source_hash:        <first 12 chars>
   data_manifest_hash / fold_hash / eval_hash: <first 12 chars each>
@@ -784,6 +784,7 @@ account. Resume states stay on the cluster until the study is finished.
 ---
 
 ## 11. SLURM notes
+- For development and preflight checks, use `bash check_variant.sh <VARIANT> </dev/null`. This disables `srun --pty`, avoiding the terminal cleanup error seen on P2's account. Preserve failed diagnostic logs; do not weaken the wrapper's success criteria.
 - Partition `UGGPU-TC1`, QoS `normal`, V100 32 GB, 6 h wall limit. Training exits with code 3 near the limit, and
   `train_fold.sh` resubmits the same fold, which resumes from `state_foldK.pt`.
 - `EXTRA` is passed through `sbatch --export=...,EXTRA="$EXTRA"`. That list is comma-separated, so **never put a comma
@@ -836,7 +837,7 @@ Three A0 seeds measure the noise; they don't make a universal significance thres
 are never criteria for choosing a new model.
 
 **Optional extra GPU budget:** the 2 extra seeds of one inconclusive variant cost 7.5 GPU-h. Budget for 1–2 variants.
-These repeats are **not** part of the definition of done; the 9 runs in `MANDATORY` are.
+These repeats are **not** part of the definition of done; the 8 runs in `MANDATORY` are.
 
 **Final table template** (never fill a cell with expected or paper numbers):
 
@@ -847,20 +848,19 @@ These repeats are **not** part of the definition of done; the 9 runs in `MANDATO
 | A0″ | Full (seed 2) | | | | | | | seed variation |
 | A1 | No cross-config attention | | | | | | | |
 | A2 | No SE attention | | | | | | | |
-| A3 | No graph edges | | | | | | | |
 | A4 | Numeric encoding (configs + layout) | | | | | | | |
 | A5 | No instance norm | | | | | | | |
 | A6 | No padding fix | | | | | | | |
 
 ---
 
-## 13. After A0–A6
+## 13. After the retained A-series
 - **C-series (inference sensitivity, A0 checkpoints only, no retraining):**
   - C1: `FINAL_TTA` 1 vs 10;
   - C2: `EVAL_CHUNK` 32 / 64 / 128;
   - C3: single fold vs 4-fold ensemble vs full-data model. CV can't measure C3; it needs Kaggle submissions that
     differ only in this collection's rows, or a nested design. Only run it with one of those.
-- **B-series (design sensitivity, only after A0–A6 are reviewed; predeclare the hypothesis and values):**
+- **B-series (design sensitivity, only after the retained A-series are reviewed; predeclare the hypothesis and values):**
 
   | ID | Change |
   |---|---|
@@ -882,7 +882,7 @@ These repeats are **not** part of the definition of done; the 9 runs in `MANDATO
 
 ## 14. Definition of done
 1. All A-series and seed runs used **one** `source_hash`, `data_manifest_hash`, `fold_hash` and `eval_hash`.
-2. All 5 folds finished for the 9 mandatory variants (`MANDATORY`). Optional seed repeats, if run, are reported
+2. All 5 folds finished for the 8 mandatory variants (`MANDATORY`). Optional seed repeats, if run, are reported
    too.
 3. Every output folder has a complete `experiment.json`.
 4. Every held-out graph has best-epoch and last-epoch τ for every variant.
@@ -909,7 +909,8 @@ Give code, the exact commands to run, and what the expected check output should 
 
 ### Person 1
 ```text
-You are the protocol owner. Before editing, retrieve and verify the Git-LFS historical archive exactly as described in
+You are the protocol owner. If continuing from published skeleton v0.2 and the completed P2 handoff, follow the scope amendment: preserve those artifacts, integrate P2/P3, remove A3 centrally from source/presets/checks/analysis, and publish the verified frozen package. The requirements below describe the implementation contract, not a request to rebuild completed work.
+Before editing, retrieve and verify the Git-LFS historical archive exactly as described in
 section 5. Compare its layout_nlp_default/tpu_nlp.py (SHA-256
 1707c7c4b3926f1689de4d6145ca8b9ca8dbc07ba8aac250aaf22ee054f6b1fe) with any reconstructed source. Report every
 difference and resolve anything outside the planned protocol changes. Then build skeleton v0 exactly as in section 7.1
@@ -917,7 +918,7 @@ from the verified authoritative layout:nlp:default implementation:
 - split SEED into DATA_SEED / TRAIN_SEED (stable sha256-based per-graph ids, never Python hash());
 - the exact evaluation-row rule (1b) and --stage manifest writing evaluation_manifest.npz, with train/rescore
   asserting their rows equal the manifest;
-- VARIANT presets generated from ABLATIONS incl. _seed1/_seed2 repeats (21 names) + validator; output folder after
+- VARIANT presets generated from ABLATIONS incl. _seed1/_seed2 repeats (18 names) + validator; output folder after
   --set, with reuse refused unless every identity field matches;
 - fold_manifest.csv (graph, family, fold) and family labels in the evaluation manifest;
 - INACTIVE_BASE = f_out.bias for every variant, plus INACTIVE_EXTRA per ablation;
@@ -930,11 +931,11 @@ from the verified authoritative layout:nlp:default implementation:
 - last-epoch final evaluation; --stage rescore with its own identity rule (only EVAL_CHUNK / FINAL_TTA may differ)
   writing rescore/chunk<C>_tta<T>.json, never touching experiment.json;
 - the extended check stage with the zero-gradient table;
-- placeholder USE_EDGES / CAT_ENCODING flags and marked P2/P3 regions;
+- placeholder CAT_ENCODING flag and marked P2/P3 regions;
 - run_variant.sh / check_variant.sh / status.sh with per-variant job names, and package_results.sh (section 10), with
   every result archive including both evaluation_manifest.npz and fold_manifest.csv;
-  use full GPU checks for the 9 mandatory presets plus a3_no_edges_seed1 / a4_numeric_seed1, and CPU identity checks
-  for all 21 preset names;
+  use full GPU checks for the 8 mandatory presets plus a1_no_cross_seed1 / a4_numeric_seed1, and CPU identity checks
+  for all 18 preset names;
 Set EVAL_CHUNK=64 and CONFIGS_PER_GRAPH=64 as defaults. Do not change the architecture's A0 behaviour.
 Show a diff against the original file, the check commands, and the allclose comparison script for the freeze (7.3).
 Later: write ablation_table.py as in section 12 (family bootstrap primary, family-level Wilcoxon, descriptive
@@ -943,12 +944,11 @@ Later: write ablation_table.py as in section 12 (family bootstrap primary, famil
 
 ### Person 2
 ```text
-You own A1, A2, A3. Starting from skeleton v0, edit ONLY the "P2 REGION" in Block.forward:
-(1) CROSS_ATTN=False -> cross = zeros_like(eta), keep the concat (merge is already Linear(2H,H) in the skeleton's
-    __init__; do not edit __init__);
-(2) USE_EDGES=False -> each neighbour aggregate replaced by zeros of the same shape, f1/f2 unchanged.
+You own A1 and A2. Starting from the published skeleton, edit ONLY the "P2 REGION" in Block.forward:
+CROSS_ATTN=False -> cross = zeros_like(eta), keep the concat (merge is already Linear(2H,H) in the skeleton's
+__init__; do not edit __init__). Keep message passing enabled in every retained variant.
 Verify SELF_ATTN=False only removes SE. Provide the region diff and check commands for a0_full, a1_no_cross,
-a2_no_se, a3_no_edges. After the freeze, give the run order a3 -> a1 -> a2 using run_variant.sh.
+a2_no_se. After the freeze, give the run order a1 -> a2 using run_variant.sh.
 ```
 
 ### Person 3

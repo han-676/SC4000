@@ -3,7 +3,7 @@
 Implements handoff v3.2 (`TPUGRAPHS_ABLATION_TEAM_HANDOFF_v3_2.md`; read it first). Person 1 owns everything
 outside the two marked regions in `tpu_nlp.py`.
 
-**2026-11-04: frozen v1 is published (`frozen_v1.zip`, tag `frozen-v1`).** It is skeleton v0.2 + the P2 and P3 regions. All section 7.3 freeze checks passed; evidence is in `release_logs/`. Official runs use this package only, and nobody edits the source (handoff 7.3). See "Frozen v1: approved commands" below.
+**2026-11-04: A3-removal candidate prepared; frozen v2 is not yet published.** The working source retains A1/A2/A4/A5/A6 with message passing always enabled. The original `frozen_v1.zip` and its 21-preset evidence remain unchanged. Do not start official runs from the current candidate or the old-scope package. Person 1 must validate and publish frozen v2; see `A3_REMOVAL.md`.
 
 ## Files
 | File | What |
@@ -14,7 +14,7 @@ outside the two marked regions in `tpu_nlp.py`.
 | `SOURCE_COMPARISON.md` | historical nlp:default source vs this source: every difference and its reason |
 | `setup_env.sh` | verifies an existing `~/tpu_nlp/activate_env.sh` (never overwrites it) or builds `~/tpu_nlp/venv_hist` → `ENV OK` |
 | `check_variant.sh <V>` | GPU quick check; exit 0 only when the log ends with `CHECK OK` (log in `logs/check_*`) |
-| `identity_all.sh` | CPU identity validation of all 21 presets (login node) |
+| `identity_all.sh` | CPU identity validation of all 18 presets (login node) |
 | `run_variant.sh <V>` | env check → prepare → submit the fold chain (jobs `ab_<V>_f<K>`); non-zero if any step fails |
 | `train_fold.sh` | one fold; exit 3 → resubmit, exit 0 → next fold, anything else → job fails, no successor |
 | `status.sh <V>` | queue + finished folds |
@@ -32,7 +32,7 @@ checksums, and this `tpu_nlp.py` was compared with it function by function: see 
 data pipeline, loss and optimiser are byte-identical. The folds are identical for 218/218 graphs. Every remaining
 difference is a planned protocol change (seed split, per-graph scoring shuffles, unconditional `merge`, 50 epochs,
 manifests and identities).
-- A0 is **rerun** from this source and is the only reference for A1–A6.
+- A0 is **rerun** from this source and is the only reference for A1, A2, A4, A5 and A6.
 - 0.557888 is historical context only; A0 vs the historical model is **not** a controlled comparison.
 
 ## Other deviations from the handoff
@@ -63,55 +63,24 @@ manifests and identities).
 - Every job writes its own `out_<V>/runs/fold<K>_<jobid>.json`. Rescore files `rescore/chunk<C>_tta<T>.json` are
   never overwritten.
 - Train and rescore assert that their evaluation rows and scoring permutations equal `evaluation_manifest.npz`.
-- `check` runs the structural gradient check of section 6.7 (`INACTIVE_ATOL=1e-7`, `ACTIVE_MIN=1e-10`). Frozen v1 passes it for all 9 mandatory presets and the 2 combined repeats.
+- `check` runs the structural gradient check with `INACTIVE_ATOL=1e-7`, `ACTIVE_MIN=1e-10`. Historical frozen-v1 checks are recorded in `PROGRESS.md`; candidate-v2 GPU checks are pending.
 
-## Frozen v1: approved commands
-Published identities (every hash must match, otherwise stop and tell Person 1):
-```text
-source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
-data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
-fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
-eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
-```
-Preflight (everyone, own TC1 account):
-```bash
-unzip frozen_v1.zip -d ~ && cd ~/tpu_ablation && sed -i 's/\r$//' *.sh tests/*.sh
-sha256sum -c RELEASE_SHA256.txt --quiet        # before adding data
-# data in data/npz/layout/nlp/default/{train,valid,test} + data/sample_submission.csv
-bash setup_env.sh                              # ENV OK (only if ~/tpu_nlp/activate_env.sh does not exist)
-bash check_variant.sh a0_full </dev/null       # CHECK OK and the 4 hashes above
-bash check_variant.sh <each assigned variant> </dev/null
-```
-Official runs, one variant at a time (start the next only when `bash status.sh <variant>` shows 5/5 folds):
-| Person | Order |
+## Candidate v2: release procedure
+
+Current candidate `source_hash`: `b15b0032af61f9315d94f55bdb10a2b218f3e8c982495aaa77a1ae91c0bdb0e3`.
+Data/fold/evaluation hashes and the environment lock are unchanged. Full instructions and the historical frozen-v1 checksum are in `A3_REMOVAL.md`.
+
+Person 1 runs `bash check_freeze_v2.sh` on TC1 (18 CPU identities, 8 mandatory GPU checks plus A1/A4 seed-1 smoke checks). Then compare A0 against skeleton v0.2 on the same GPU. Publish `frozen_v2.zip` with its actual checksum and all check logs only after every gate passes. Never overwrite frozen v1.
+
+After publication, each teammate extracts frozen v2 into a fresh directory, verifies `RELEASE_SHA256.txt`, provides canonical data, runs `bash setup_env.sh`, and checks A0 plus assigned variants with `</dev/null`. All four identities must equal the new publication. Do not train from a patched development copy.
+
+| Person | Official order after frozen-v2 preflight |
 |---|---|
 | P1 | `a0_full`, `a0_seed1`, `a0_seed2`, then C-series rescoring |
-| P2 | `a3_no_edges`, `a1_no_cross`, `a2_no_se` |
+| P2 | `a1_no_cross`, `a2_no_se` |
 | P3 | `a4_numeric`, `a5_no_instnorm`, `a6_no_padfix` |
-```bash
-bash run_variant.sh <variant>
-```
-Optional `<variant>_seed1` / `_seed2` repeats run only with Person 1's written authorization (handoff section 12).
 
-## Persons 2 and 3 (on skeleton v0)
-```bash
-# unzip the release to ~/tpu_ablation; data in data/npz/layout/nlp/default/{train,valid,test} + data/sample_submission.csv
-cd ~/tpu_ablation && sed -i 's/\r$//' *.sh tests/*.sh
-bash setup_env.sh                       # ENV OK with the versions in env_lock.txt
-bash check_variant.sh a0_full           # CHECK OK; the 4 hashes must equal the published ones, otherwise stop
-# edit ONLY your marked region, then check a0_full + your variants and send Person 1 the region diff + logs/check_*.log
-```
-Do not run `manifest.sh`: the manifests are shipped. Do not train from skeleton v0 or a patched copy.
-
-## Person 1 order of work (manifests already done: job 71766)
-```bash
-bash identity_all.sh && bash check_variant.sh a0_full && bash tests/test_wrappers.sh
-bash make_release.sh skeleton_v0_2 logs/ab_manifest_71766.out logs/check_a0_full_<time>.log logs/identity_all_<time>.log
-# after the P2/P3 regions: merge, freeze checks (handoff 7.3), make_release.sh frozen_v1 <logs>
-bash run_variant.sh a0_full                        # then a0_seed1, a0_seed2 (one variant at a time)
-sbatch --export=ALL,VARIANT=a0_full,CHUNK=64,TTA=1 rescore.sh      # C1; C2: CHUNK=32 / 128 with TTA=10
-python ablation_table.py ~/ablation_results/*.zip --out ~/ablation_report
-```
+Run one variant at a time with `bash run_variant.sh <variant>`, waiting for 5/5 folds before the next variant. Optional repeats require Person 1's authorization. Result packages must use the same frozen-v2 source and identities.
 
 ## Protocol owner only: regenerating the manifests
 `sbatch manifest.sh` refuses while either manifest exists. Regenerating creates a **new package identity** (new

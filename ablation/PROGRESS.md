@@ -3,7 +3,13 @@
 The handoff (`TPUGRAPHS_ABLATION_TEAM_HANDOFF_v3_2.md`, the updated version from `main`) is the agreed plan. This
 file records what has actually happened and the decisions taken.
 
-## Frozen v1 (2026-11-04)
+## A3-removal candidate (2026-11-04; validation pending)
+
+The working integration source now removes the edge switch and all A3 presets/accounting. Message passing is unconditional. Source hash: `b15b0032af61f9315d94f55bdb10a2b218f3e8c982495aaa77a1ae91c0bdb0e3`. `identity_all.sh` and `ablation_table.py` now agree on 8 mandatory runs / 18 presets. P2's official order becomes A1 → A2.
+
+This is a new candidate for **frozen v2**, not a published or GPU-validated release. Existing frozen-v1 logs below refer only to their original source hash; they do not certify this candidate. Person 1 must run `check_freeze_v2.sh`, same-GPU A0 equivalence, create frozen_v2.zip and verify a fresh extraction. See `A3_REMOVAL.md`. Original archives, manifests, environments and historical P2/P3 evidence remain intact. Official training remains pending.
+
+## Frozen v1 (2026-11-04; historical scope including A3)
 Package: `frozen_v1.zip`, SHA-256 `f83457e08a23981a3f60385c29bc71111dc53ece4e050066064f18747972f08f`, tag `frozen-v1`. Verified from a fresh unpack: `RELEASE_SHA256` OK, `IDENTITY ALL OK`, A0 `CHECK OK` with the four hashes below (job 72144).
 
 Skeleton v0.2 + `person2_region.patch` + `p3/p3_region.patch`. Patch order does not matter (same result both ways) and all changed lines are inside the two marked regions. Official training has not started.

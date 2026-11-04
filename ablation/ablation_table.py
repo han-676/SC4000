@@ -18,12 +18,12 @@ import numpy as np, pandas as pd
 from scipy.stats import wilcoxon
 
 # must equal the presets in tpu_nlp.py (checked against every experiment.json)
-ABLATIONS = {"a1_no_cross": {"CROSS_ATTN": False}, "a2_no_se": {"SELF_ATTN": False}, "a3_no_edges": {"USE_EDGES": False},
+ABLATIONS = {"a1_no_cross": {"CROSS_ATTN": False}, "a2_no_se": {"SELF_ATTN": False},
              "a4_numeric": {"CAT_ENCODING": "numeric"}, "a5_no_instnorm": {"INST_NORM": False},
              "a6_no_padfix": {"LAYOUT_PAD_FIX": False}}
 LABELS = {"a0_full": ("A0", "Full (seed 42)"), "a0_seed1": ("A0′", "Full (seed 1)"), "a0_seed2": ("A0″", "Full (seed 2)"),
           "a1_no_cross": ("A1", "No cross-config attention"), "a2_no_se": ("A2", "No SE attention"),
-          "a3_no_edges": ("A3", "No graph edges"), "a4_numeric": ("A4", "Numeric encoding (configs + layout)"),
+          "a4_numeric": ("A4", "Numeric encoding (configs + layout)"),
           "a5_no_instnorm": ("A5", "No instance norm"), "a6_no_padfix": ("A6", "No padding fix")}
 SEEDS = {"": 42, "_seed1": 1, "_seed2": 2}
 A0_SEEDS = ["a0_full", "a0_seed1", "a0_seed2"]

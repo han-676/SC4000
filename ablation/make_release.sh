@@ -13,7 +13,7 @@ for f in "$@"; do [ -f "$f" ] || { echo "missing log $f"; exit 1; }; done
 source ~/tpu_nlp/activate_env.sh
 python env_check.py
 S=$(mktemp -d); P=$S/tpu_ablation; mkdir -p "$P/logs" "$P/data" "$P/release_logs"
-cp tpu_nlp.py evaluation_manifest.npz fold_manifest.csv env_lock.txt env_check.py README.md PROGRESS.md SOURCE_COMPARISON.md \
+cp tpu_nlp.py evaluation_manifest.npz fold_manifest.csv env_lock.txt env_check.py README.md PROGRESS.md SOURCE_COMPARISON.md A3_REMOVAL.md \
    TPUGRAPHS_ABLATION_TEAM_HANDOFF_v3_2.md compare_a0.py ablation_table.py *.sh "$P/"
 [ -d tests ] && cp -r tests "$P/"
 for f in "$@"; do cp "$f" "$P/release_logs/"; done
