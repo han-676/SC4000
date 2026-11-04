@@ -3,7 +3,7 @@
 Implements handoff v3.2 (`TPUGRAPHS_ABLATION_TEAM_HANDOFF_v3_2.md`; read it first). Person 1 owns everything
 outside the two marked regions in `tpu_nlp.py`.
 
-**2026-11-03: Person 2 Phase 1 complete.** The working `tpu_nlp.py` now includes the P2 implementation of A1/A3; A2 was verified. Original A0 and all four patched development checks passed on TC1. See `PERSON2_PHASE1.md` for job IDs, identities, parameter counts, warnings and handoff instructions. The tested source, region patch and complete logs are in `person2_phase1_handoff_v2.tar.gz` (SHA-256 `cbda60c8b608c1aee8c7db990810f85b251b9b0f6c68baccdd5f9218bb1bbfd3`). Person 1 must merge P2/P3 and publish frozen v1 before official training.
+**2026-11-04: frozen v1 is published (`frozen_v1.zip`, tag `frozen-v1`).** It is skeleton v0.2 + the P2 and P3 regions. All section 7.3 freeze checks passed; evidence is in `release_logs/`. Official runs use this package only, and nobody edits the source (handoff 7.3). See "Frozen v1: approved commands" below.
 
 ## Files
 | File | What |
@@ -63,8 +63,35 @@ manifests and identities).
 - Every job writes its own `out_<V>/runs/fold<K>_<jobid>.json`. Rescore files `rescore/chunk<C>_tta<T>.json` are
   never overwritten.
 - Train and rescore assert that their evaluation rows and scoring permutations equal `evaluation_manifest.npz`.
-- `check` runs the structural gradient check of section 6.7 (`INACTIVE_ATOL=1e-7`, `ACTIVE_MIN=1e-10`). In skeleton
-  v0.2 ZIP, `a1_no_cross` / `a3_no_edges` / `a4_numeric` fail it until the P2/P3 regions are implemented; that is expected. The current P2 development source passes A0–A3; A4 remains Person 3's work.
+- `check` runs the structural gradient check of section 6.7 (`INACTIVE_ATOL=1e-7`, `ACTIVE_MIN=1e-10`). Frozen v1 passes it for all 9 mandatory presets and the 2 combined repeats.
+
+## Frozen v1: approved commands
+Published identities (every hash must match, otherwise stop and tell Person 1):
+```text
+source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+```
+Preflight (everyone, own TC1 account):
+```bash
+unzip frozen_v1.zip -d ~ && cd ~/tpu_ablation && sed -i 's/\r$//' *.sh tests/*.sh
+sha256sum -c RELEASE_SHA256.txt --quiet        # before adding data
+# data in data/npz/layout/nlp/default/{train,valid,test} + data/sample_submission.csv
+bash setup_env.sh                              # ENV OK (only if ~/tpu_nlp/activate_env.sh does not exist)
+bash check_variant.sh a0_full </dev/null       # CHECK OK and the 4 hashes above
+bash check_variant.sh <each assigned variant> </dev/null
+```
+Official runs, one variant at a time (start the next only when `bash status.sh <variant>` shows 5/5 folds):
+| Person | Order |
+|---|---|
+| P1 | `a0_full`, `a0_seed1`, `a0_seed2`, then C-series rescoring |
+| P2 | `a3_no_edges`, `a1_no_cross`, `a2_no_se` |
+| P3 | `a4_numeric`, `a5_no_instnorm`, `a6_no_padfix` |
+```bash
+bash run_variant.sh <variant>
+```
+Optional `<variant>_seed1` / `_seed2` repeats run only with Person 1's written authorization (handoff section 12).
 
 ## Persons 2 and 3 (on skeleton v0)
 ```bash

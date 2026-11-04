@@ -1,0 +1,7 @@
+srun: job 72127 queued and waiting for resources
+srun: job 72127 has been allocated resources
+TC1N05
+Tesla V100-PCIE-32GB, GPU-f09bab20-14a5-704a-b6c4-4ee2e26089b3, 32768 MiB
+stage a0dump fold 0 | VARIANT a0_full | changed none (A0) | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/freeze_v1/v0/tpu_ablation/out_a0_full
+no layout:nlp:default train/test files under /tc1home/UG/giahan001/freeze_v1/v0/tpu_ablation/data - upload data as in the handoff, section 8
+srun: error: TC1N05: task 0: Exited with exit code 1

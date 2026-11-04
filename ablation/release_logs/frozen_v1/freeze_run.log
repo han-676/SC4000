@@ -1,0 +1,680 @@
+=== env
+python 3.11.14 | torch 2.14.1+cu126 (CUDA 12.6) | numpy 2.2.6 | pandas 2.3.3 | scipy 1.15.3 | 36 pinned packages checked against env_lock.txt
+ENV OK
+RESULT env 0
+=== wrappers
+check_variant: python check fails -> fails                     exit 1   sbatch calls 0  PASS
+check_variant: exit 0 but no CHECK OK in log -> fails          exit 1   sbatch calls 0  PASS
+WRAPPER TESTS OK
+RESULT wrappers 0
+=== identity
+a0_full: OK |   setting diff vs a0_full: none (preset {}) | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+a0_seed1: OK |   setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}} (preset {'TRAIN_SEED': 1}) | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+a0_seed2: OK |   setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}} (preset {'TRAIN_SEED': 2}) | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+a1_no_cross: OK |   setting diff vs a0_full: {'CROSS_ATTN': {'a0': True, 'variant': False}} (preset {'CROSS_ATTN': False}) | effective {'0': 664924, '1': 664924, '2': 664924, '3': 664924, '4': 664924}
+a2_no_se: OK |   setting diff vs a0_full: {'SELF_ATTN': {'a0': True, 'variant': False}} (preset {'SELF_ATTN': False}) | effective {'0': 762654, '1': 762654, '2': 762654, '3': 762654, '4': 762654}
+a3_no_edges: OK |   setting diff vs a0_full: {'USE_EDGES': {'a0': True, 'variant': False}} (preset {'USE_EDGES': False}) | effective {'0': 533342, '1': 533342, '2': 533342, '3': 533342, '4': 533342}
+a4_numeric: OK |   setting diff vs a0_full: {'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}} (preset {'CAT_ENCODING': 'numeric'}) | effective {'0': 795978, '1': 795978, '2': 795978, '3': 795978, '4': 795978}
+a5_no_instnorm: OK |   setting diff vs a0_full: {'INST_NORM': {'a0': True, 'variant': False}} (preset {'INST_NORM': False}) | effective {'0': 794974, '1': 794974, '2': 794974, '3': 794974, '4': 794974}
+a6_no_padfix: OK |   setting diff vs a0_full: {'LAYOUT_PAD_FIX': {'a0': True, 'variant': False}} (preset {'LAYOUT_PAD_FIX': False}) | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+a1_no_cross_seed1: OK |   setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'CROSS_ATTN': {'a0': True, 'variant': False}} (preset {'CROSS_ATTN': False, 'TRAIN_SEED': 1}) | effective {'0': 664924, '1': 664924, '2': 664924, '3': 664924, '4': 664924}
+a1_no_cross_seed2: OK |   setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'CROSS_ATTN': {'a0': True, 'variant': False}} (preset {'CROSS_ATTN': False, 'TRAIN_SEED': 2}) | effective {'0': 664924, '1': 664924, '2': 664924, '3': 664924, '4': 664924}
+a2_no_se_seed1: OK |   setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'SELF_ATTN': {'a0': True, 'variant': False}} (preset {'SELF_ATTN': False, 'TRAIN_SEED': 1}) | effective {'0': 762654, '1': 762654, '2': 762654, '3': 762654, '4': 762654}
+a2_no_se_seed2: OK |   setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'SELF_ATTN': {'a0': True, 'variant': False}} (preset {'SELF_ATTN': False, 'TRAIN_SEED': 2}) | effective {'0': 762654, '1': 762654, '2': 762654, '3': 762654, '4': 762654}
+a3_no_edges_seed1: OK |   setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'USE_EDGES': {'a0': True, 'variant': False}} (preset {'USE_EDGES': False, 'TRAIN_SEED': 1}) | effective {'0': 533342, '1': 533342, '2': 533342, '3': 533342, '4': 533342}
+a3_no_edges_seed2: OK |   setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'USE_EDGES': {'a0': True, 'variant': False}} (preset {'USE_EDGES': False, 'TRAIN_SEED': 2}) | effective {'0': 533342, '1': 533342, '2': 533342, '3': 533342, '4': 533342}
+a4_numeric_seed1: OK |   setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}} (preset {'CAT_ENCODING': 'numeric', 'TRAIN_SEED': 1}) | effective {'0': 795978, '1': 795978, '2': 795978, '3': 795978, '4': 795978}
+a4_numeric_seed2: OK |   setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}} (preset {'CAT_ENCODING': 'numeric', 'TRAIN_SEED': 2}) | effective {'0': 795978, '1': 795978, '2': 795978, '3': 795978, '4': 795978}
+a5_no_instnorm_seed1: OK |   setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'INST_NORM': {'a0': True, 'variant': False}} (preset {'INST_NORM': False, 'TRAIN_SEED': 1}) | effective {'0': 794974, '1': 794974, '2': 794974, '3': 794974, '4': 794974}
+a5_no_instnorm_seed2: OK |   setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'INST_NORM': {'a0': True, 'variant': False}} (preset {'INST_NORM': False, 'TRAIN_SEED': 2}) | effective {'0': 794974, '1': 794974, '2': 794974, '3': 794974, '4': 794974}
+a6_no_padfix_seed1: OK |   setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'LAYOUT_PAD_FIX': {'a0': True, 'variant': False}} (preset {'LAYOUT_PAD_FIX': False, 'TRAIN_SEED': 1}) | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+a6_no_padfix_seed2: OK |   setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}, 'LAYOUT_PAD_FIX': {'a0': True, 'variant': False}} (preset {'LAYOUT_PAD_FIX': False, 'TRAIN_SEED': 2}) | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+21 presets | distinct hash lines across presets: 4 (must be 4)
+IDENTITY ALL OK
+RESULT identity 0
+=== a0 equivalence (one allocation = same GPU)
+srun: job 72127 queued and waiting for resources
+srun: job 72127 has been allocated resources
+TC1N05
+Tesla V100-PCIE-32GB, GPU-f09bab20-14a5-704a-b6c4-4ee2e26089b3, 32768 MiB
+stage a0dump fold 0 | VARIANT a0_full | changed none (A0) | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/freeze_v1/v0/tpu_ablation/out_a0_full
+no layout:nlp:default train/test files under /tc1home/UG/giahan001/freeze_v1/v0/tpu_ablation/data - upload data as in the handoff, section 8
+srun: error: TC1N05: task 0: Exited with exit code 1
+RESULT a0dump 1
+Traceback (most recent call last):
+  File "/tc1home/UG/giahan001/SC4000/ablation/compare_a0.py", line 16, in <module>
+    a, b = (torch.load(p, map_location="cpu", weights_only=False) for p in sys.argv[1:3])
+    ^^^^
+  File "/tc1home/UG/giahan001/SC4000/ablation/compare_a0.py", line 16, in <genexpr>
+    a, b = (torch.load(p, map_location="cpu", weights_only=False) for p in sys.argv[1:3])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tc1home/UG/giahan001/tpu_nlp/venv_hist/lib/python3.11/site-packages/torch/serialization.py", line 1565, in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tc1home/UG/giahan001/tpu_nlp/venv_hist/lib/python3.11/site-packages/torch/serialization.py", line 795, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tc1home/UG/giahan001/tpu_nlp/venv_hist/lib/python3.11/site-packages/torch/serialization.py", line 776, in __init__
+    super().__init__(open(name, mode))  # noqa: SIM115
+                     ^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tc1home/UG/giahan001/freeze_v1/a0_v0.pt'
+RESULT compare_a0 1
+=== GPU checks
+python 3.11.14 | torch 2.14.1+cu126 (CUDA 12.6) | numpy 2.2.6 | pandas 2.3.3 | scipy 1.15.3 | 36 pinned packages checked against env_lock.txt
+ENV OK
+stage identity fold 0 | VARIANT a0_full | changed none (A0) | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_full
+
+VARIANT a0_full (base a0_full) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_full
+  setting diff vs a0_full: none (preset {})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  inactive: f_out.bias (1)
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+srun: job 72128 queued and waiting for resources
+srun: job 72128 has been allocated resources
+Tesla V100-PCIE-32GB, 32768 MiB
+stage check fold 0 | VARIANT a0_full | changed none (A0) | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_full
+
+[0] VARIANT a0_full | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_full
+    setting diff vs a0_full: none
+    param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | param_count_effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+
+[1] folds (train + valid, grouped by model family):
+    graphs per fold: {0: 43, 1: 43, 2: 43, 3: 45, 4: 44} | families: 42
+    every family sits in exactly one fold: OK
+
+[2] loading 13 graphs (12 smallest + largest) ...
+  check: 13/13 | 0.3 min | ETA 0.0 min | configs in RAM 0.3 GB
+    evaluation rows + permutations equal the manifest: OK
+    layout slots beyond tensor rank that are 0: 100.00% (LAYOUT_PAD_FIX=True; OK)
+    configs returned in the requested order: OK
+
+[3] check model 794,719 params | memory 23.0 KB per node x config | largest graph (2,850 nodes after pruning) gets 64 configs per step
+
+[4] forward finite: OK | structural gradient check (64 configs of small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_32_test):
+    inactive: f_out.bias (1)
+    thresholds: INACTIVE_ATOL 1e-07 | ACTIVE_MIN 1e-10
+    observed: inactive |grad| max 5.960e-08 | smallest active |grad| sum 6.287e-09 (blocks.0.T)
+    structural gradient check: OK
+
+[5] learning check: 150 steps on 4 small graphs, tau on UNSEEN configs
+    loss 0.998 -> 0.465 | tau [0.025 0.016 0.03  0.026] -> [0.575 0.617 0.53  0.469] -> LEARNS
+
+[6] speed: ~14 s per epoch (174 train graphs per fold) -> 50 epochs ~ 0.2 h per fold -> 1 job(s) of 5.5 h per fold, 5 folds ~ 1.0 GPU-hours
+
+CHECK OK
+check_variant.sh a0_full: CHECK OK -> /tc1home/UG/giahan001/SC4000/ablation/logs/check_a0_full_20261104_124332.log
+RESULT check a0_full 0
+python 3.11.14 | torch 2.14.1+cu126 (CUDA 12.6) | numpy 2.2.6 | pandas 2.3.3 | scipy 1.15.3 | 36 pinned packages checked against env_lock.txt
+ENV OK
+stage identity fold 0 | VARIANT a0_seed1 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 1}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_seed1
+
+VARIANT a0_seed1 (base a0) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_seed1
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}} (preset {'TRAIN_SEED': 1})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  inactive: f_out.bias (1)
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+srun: job 72129 queued and waiting for resources
+srun: job 72129 has been allocated resources
+Tesla V100-PCIE-32GB, 32768 MiB
+stage check fold 0 | VARIANT a0_seed1 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 1}} | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_seed1
+
+[0] VARIANT a0_seed1 | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_seed1
+    setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}}
+    param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | param_count_effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+
+[1] folds (train + valid, grouped by model family):
+    graphs per fold: {0: 43, 1: 43, 2: 43, 3: 45, 4: 44} | families: 42
+    every family sits in exactly one fold: OK
+
+[2] loading 13 graphs (12 smallest + largest) ...
+  check: 13/13 | 0.2 min | ETA 0.0 min | configs in RAM 0.3 GB
+    evaluation rows + permutations equal the manifest: OK
+    layout slots beyond tensor rank that are 0: 100.00% (LAYOUT_PAD_FIX=True; OK)
+    configs returned in the requested order: OK
+
+[3] check model 794,719 params | memory 23.0 KB per node x config | largest graph (2,850 nodes after pruning) gets 64 configs per step
+
+[4] forward finite: OK | structural gradient check (64 configs of small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_32_test):
+    inactive: f_out.bias (1)
+    thresholds: INACTIVE_ATOL 1e-07 | ACTIVE_MIN 1e-10
+    observed: inactive |grad| max 5.960e-08 | smallest active |grad| sum 2.104e-09 (blocks.0.T)
+    structural gradient check: OK
+
+[5] learning check: 150 steps on 4 small graphs, tau on UNSEEN configs
+slurmstepd: error: *** STEP 72129.0 ON TC1N05 CANCELLED AT 2026-11-04T12:45:04 ***
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: TC1N05: task 0: Killed
+CHECK FAILED: srun/python exited with code 137; log /tc1home/UG/giahan001/SC4000/ablation/logs/check_a0_seed1_20261104_124428.log
+RESULT check a0_seed1 137
+python 3.11.14 | torch 2.14.1+cu126 (CUDA 12.6) | numpy 2.2.6 | pandas 2.3.3 | scipy 1.15.3 | 36 pinned packages checked against env_lock.txt
+ENV OK
+stage identity fold 0 | VARIANT a0_seed2 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 2}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_seed2
+
+VARIANT a0_seed2 (base a0) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_seed2
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}} (preset {'TRAIN_SEED': 2})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  inactive: f_out.bias (1)
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+srun: job 72130 queued and waiting for resources
+srun: job 72130 has been allocated resources
+Tesla V100-PCIE-32GB, 32768 MiB
+stage check fold 0 | VARIANT a0_seed2 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 2}} | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_seed2
+
+[0] VARIANT a0_seed2 | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_seed2
+    setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 2}}
+    param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | param_count_effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+
+[1] folds (train + valid, grouped by model family):
+    graphs per fold: {0: 43, 1: 43, 2: 43, 3: 45, 4: 44} | families: 42
+    every family sits in exactly one fold: OK
+
+[2] loading 13 graphs (12 smallest + largest) ...
+  check: 13/13 | 0.2 min | ETA 0.0 min | configs in RAM 0.3 GB
+    evaluation rows + permutations equal the manifest: OK
+    layout slots beyond tensor rank that are 0: 100.00% (LAYOUT_PAD_FIX=True; OK)
+    configs returned in the requested order: OK
+
+[3] check model 794,719 params | memory 23.0 KB per node x config | largest graph (2,850 nodes after pruning) gets 64 configs per step
+
+[4] forward finite: OK | structural gradient check (64 configs of small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_32_test):
+    inactive: f_out.bias (1)
+    thresholds: INACTIVE_ATOL 1e-07 | ACTIVE_MIN 1e-10
+    observed: inactive |grad| max 5.960e-08 | smallest active |grad| sum 2.633e-10 (blocks.0.T)
+    structural gradient check: OK
+
+[5] learning check: 150 steps on 4 small graphs, tau on UNSEEN configs
+    loss 0.998 -> 0.464 | tau [0.099 0.016 0.082 0.092] -> [0.576 0.616 0.535 0.459] -> LEARNS
+
+[6] speed: ~14 s per epoch (174 train graphs per fold) -> 50 epochs ~ 0.2 h per fold -> 1 job(s) of 5.5 h per fold, 5 folds ~ 1.0 GPU-hours
+
+CHECK OK
+check_variant.sh a0_seed2: CHECK OK -> /tc1home/UG/giahan001/SC4000/ablation/logs/check_a0_seed2_20261104_124505.log
+RESULT check a0_seed2 0
+python 3.11.14 | torch 2.14.1+cu126 (CUDA 12.6) | numpy 2.2.6 | pandas 2.3.3 | scipy 1.15.3 | 36 pinned packages checked against env_lock.txt
+ENV OK
+stage identity fold 0 | VARIANT a1_no_cross | changed {'CROSS_ATTN': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a1_no_cross
+
+VARIANT a1_no_cross (base a1_no_cross) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a1_no_cross
+  setting diff vs a0_full: {'CROSS_ATTN': {'a0': True, 'variant': False}} (preset {'CROSS_ATTN': False})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 664924, '1': 664924, '2': 664924, '3': 664924, '4': 664924}
+  inactive: f_out.bias (1)
+  inactive: blocks.0.T (1)
+  inactive: blocks.1.T (1)
+  inactive: blocks.0.merge.weight['cols', 256, 512] (65,536)
+  inactive: blocks.1.merge.weight['cols', 256, 512] (65,536)
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+srun: job 72131 queued and waiting for resources
+srun: job 72131 has been allocated resources
+Tesla V100-PCIE-32GB, 32768 MiB
+stage check fold 0 | VARIANT a1_no_cross | changed {'CROSS_ATTN': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a1_no_cross
+
+[0] VARIANT a1_no_cross | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a1_no_cross
+    setting diff vs a0_full: {'CROSS_ATTN': {'a0': True, 'variant': False}}
+    param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | param_count_effective {'0': 664924, '1': 664924, '2': 664924, '3': 664924, '4': 664924}
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+
+[1] folds (train + valid, grouped by model family):
+    graphs per fold: {0: 43, 1: 43, 2: 43, 3: 45, 4: 44} | families: 42
+    every family sits in exactly one fold: OK
+
+[2] loading 13 graphs (12 smallest + largest) ...
+  check: 13/13 | 0.2 min | ETA 0.0 min | configs in RAM 0.3 GB
+    evaluation rows + permutations equal the manifest: OK
+    layout slots beyond tensor rank that are 0: 100.00% (LAYOUT_PAD_FIX=True; OK)
+    configs returned in the requested order: OK
+
+[3] check model 794,719 params | memory 22.0 KB per node x config | largest graph (2,850 nodes after pruning) gets 64 configs per step
+
+[4] forward finite: OK | structural gradient check (64 configs of small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_32_test):
+    inactive: f_out.bias (1)
+    inactive: blocks.0.T (1)
+    inactive: blocks.1.T (1)
+    inactive: blocks.0.merge.weight['cols', 256, 512] (65,536)
+    inactive: blocks.1.merge.weight['cols', 256, 512] (65,536)
+    thresholds: INACTIVE_ATOL 1e-07 | ACTIVE_MIN 1e-10
+    observed: inactive |grad| max 5.960e-08 | smallest active |grad| sum 1.652e-05 (blocks.0.se.0.bias)
+    structural gradient check: OK
+
+[5] learning check: 150 steps on 4 small graphs, tau on UNSEEN configs
+    loss 0.998 -> 0.465 | tau [0.025 0.016 0.03  0.027] -> [0.591 0.606 0.527 0.463] -> LEARNS
+
+[6] speed: ~13 s per epoch (174 train graphs per fold) -> 50 epochs ~ 0.2 h per fold -> 1 job(s) of 5.5 h per fold, 5 folds ~ 0.9 GPU-hours
+
+CHECK OK
+check_variant.sh a1_no_cross: CHECK OK -> /tc1home/UG/giahan001/SC4000/ablation/logs/check_a1_no_cross_20261104_124540.log
+RESULT check a1_no_cross 0
+python 3.11.14 | torch 2.14.1+cu126 (CUDA 12.6) | numpy 2.2.6 | pandas 2.3.3 | scipy 1.15.3 | 36 pinned packages checked against env_lock.txt
+ENV OK
+stage identity fold 0 | VARIANT a2_no_se | changed {'SELF_ATTN': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a2_no_se
+
+VARIANT a2_no_se (base a2_no_se) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a2_no_se
+  setting diff vs a0_full: {'SELF_ATTN': {'a0': True, 'variant': False}} (preset {'SELF_ATTN': False})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 762655, '1': 762655, '2': 762655, '3': 762655, '4': 762655} | effective {'0': 762654, '1': 762654, '2': 762654, '3': 762654, '4': 762654}
+  inactive: f_out.bias (1)
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+srun: job 72132 queued and waiting for resources
+srun: job 72132 has been allocated resources
+Tesla V100-PCIE-32GB, 32768 MiB
+stage check fold 0 | VARIANT a2_no_se | changed {'SELF_ATTN': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a2_no_se
+
+[0] VARIANT a2_no_se | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a2_no_se
+    setting diff vs a0_full: {'SELF_ATTN': {'a0': True, 'variant': False}}
+    param_count_total {'0': 762655, '1': 762655, '2': 762655, '3': 762655, '4': 762655} | param_count_effective {'0': 762654, '1': 762654, '2': 762654, '3': 762654, '4': 762654}
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+
+[1] folds (train + valid, grouped by model family):
+    graphs per fold: {0: 43, 1: 43, 2: 43, 3: 45, 4: 44} | families: 42
+    every family sits in exactly one fold: OK
+
+[2] loading 13 graphs (12 smallest + largest) ...
+  check: 13/13 | 0.3 min | ETA 0.0 min | configs in RAM 0.3 GB
+    evaluation rows + permutations equal the manifest: OK
+    layout slots beyond tensor rank that are 0: 100.00% (LAYOUT_PAD_FIX=True; OK)
+    configs returned in the requested order: OK
+
+[3] check model 761,375 params | memory 20.8 KB per node x config | largest graph (2,850 nodes after pruning) gets 64 configs per step
+
+[4] forward finite: OK | structural gradient check (64 configs of small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_32_test):
+    inactive: f_out.bias (1)
+    thresholds: INACTIVE_ATOL 1e-07 | ACTIVE_MIN 1e-10
+    observed: inactive |grad| max 5.960e-08 | smallest active |grad| sum 2.786e-08 (blocks.0.T)
+    structural gradient check: OK
+
+[5] learning check: 150 steps on 4 small graphs, tau on UNSEEN configs
+    loss 0.998 -> 0.512 | tau [-0.095  0.045 -0.06  -0.015] -> [0.557 0.576 0.515 0.44 ] -> LEARNS
+
+[6] speed: ~13 s per epoch (174 train graphs per fold) -> 50 epochs ~ 0.2 h per fold -> 1 job(s) of 5.5 h per fold, 5 folds ~ 0.9 GPU-hours
+
+CHECK OK
+check_variant.sh a2_no_se: CHECK OK -> /tc1home/UG/giahan001/SC4000/ablation/logs/check_a2_no_se_20261104_124616.log
+RESULT check a2_no_se 0
+python 3.11.14 | torch 2.14.1+cu126 (CUDA 12.6) | numpy 2.2.6 | pandas 2.3.3 | scipy 1.15.3 | 36 pinned packages checked against env_lock.txt
+ENV OK
+stage identity fold 0 | VARIANT a3_no_edges | changed {'USE_EDGES': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a3_no_edges
+
+VARIANT a3_no_edges (base a3_no_edges) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a3_no_edges
+  setting diff vs a0_full: {'USE_EDGES': {'a0': True, 'variant': False}} (preset {'USE_EDGES': False})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 533342, '1': 533342, '2': 533342, '3': 533342, '4': 533342}
+  inactive: f_out.bias (1)
+  inactive: blocks.0.f1.weight (65,536)
+  inactive: blocks.1.f1.weight (65,536)
+  inactive: blocks.0.f1.bias (256)
+  inactive: blocks.1.f1.bias (256)
+  inactive: blocks.0.f2.weight['cols', 256, 512] (65,536)
+  inactive: blocks.1.f2.weight['cols', 256, 512] (65,536)
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+srun: job 72133 queued and waiting for resources
+srun: job 72133 has been allocated resources
+Tesla V100-PCIE-32GB, 32768 MiB
+stage check fold 0 | VARIANT a3_no_edges | changed {'USE_EDGES': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a3_no_edges
+
+[0] VARIANT a3_no_edges | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a3_no_edges
+    setting diff vs a0_full: {'USE_EDGES': {'a0': True, 'variant': False}}
+    param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | param_count_effective {'0': 533342, '1': 533342, '2': 533342, '3': 533342, '4': 533342}
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+
+[1] folds (train + valid, grouped by model family):
+    graphs per fold: {0: 43, 1: 43, 2: 43, 3: 45, 4: 44} | families: 42
+    every family sits in exactly one fold: OK
+
+[2] loading 13 graphs (12 smallest + largest) ...
+  check: 13/13 | 0.2 min | ETA 0.0 min | configs in RAM 0.3 GB
+    evaluation rows + permutations equal the manifest: OK
+    layout slots beyond tensor rank that are 0: 100.00% (LAYOUT_PAD_FIX=True; OK)
+    configs returned in the requested order: OK
+
+[3] check model 794,719 params | memory 23.0 KB per node x config | largest graph (2,850 nodes after pruning) gets 64 configs per step
+
+[4] forward finite: OK | structural gradient check (64 configs of small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_32_test):
+    inactive: f_out.bias (1)
+    inactive: blocks.0.f1.weight (65,536)
+    inactive: blocks.1.f1.weight (65,536)
+    inactive: blocks.0.f1.bias (256)
+    inactive: blocks.1.f1.bias (256)
+    inactive: blocks.0.f2.weight['cols', 256, 512] (65,536)
+    inactive: blocks.1.f2.weight['cols', 256, 512] (65,536)
+    thresholds: INACTIVE_ATOL 1e-07 | ACTIVE_MIN 1e-10
+    observed: inactive |grad| max 5.960e-08 | smallest active |grad| sum 2.927e-09 (blocks.0.T)
+    structural gradient check: OK
+
+[5] learning check: 150 steps on 4 small graphs, tau on UNSEEN configs
+    loss 0.998 -> 0.471 | tau [0.025 0.016 0.026 0.024] -> [0.576 0.613 0.534 0.457] -> LEARNS
+
+[6] speed: ~12 s per epoch (174 train graphs per fold) -> 50 epochs ~ 0.2 h per fold -> 1 job(s) of 5.5 h per fold, 5 folds ~ 0.9 GPU-hours
+
+CHECK OK
+check_variant.sh a3_no_edges: CHECK OK -> /tc1home/UG/giahan001/SC4000/ablation/logs/check_a3_no_edges_20261104_124651.log
+RESULT check a3_no_edges 0
+python 3.11.14 | torch 2.14.1+cu126 (CUDA 12.6) | numpy 2.2.6 | pandas 2.3.3 | scipy 1.15.3 | 36 pinned packages checked against env_lock.txt
+ENV OK
+stage identity fold 0 | VARIANT a4_numeric | changed {'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a4_numeric
+
+VARIANT a4_numeric (base a4_numeric) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a4_numeric
+  setting diff vs a0_full: {'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}} (preset {'CAT_ENCODING': 'numeric'})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 796007, '1': 796007, '2': 796007, '3': 796007, '4': 796007} | effective {'0': 795978, '1': 795978, '2': 795978, '3': 795978, '4': 795978}
+  inactive: f_out.bias (1)
+  inactive: cat.weight (28)
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+srun: job 72134 queued and waiting for resources
+srun: job 72134 has been allocated resources
+Tesla V100-PCIE-32GB, 32768 MiB
+stage check fold 0 | VARIANT a4_numeric | changed {'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}} | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a4_numeric
+
+[0] VARIANT a4_numeric | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a4_numeric
+    setting diff vs a0_full: {'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}}
+    param_count_total {'0': 796007, '1': 796007, '2': 796007, '3': 796007, '4': 796007} | param_count_effective {'0': 795978, '1': 795978, '2': 795978, '3': 795978, '4': 795978}
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+
+[1] folds (train + valid, grouped by model family):
+    graphs per fold: {0: 43, 1: 43, 2: 43, 3: 45, 4: 44} | families: 42
+    every family sits in exactly one fold: OK
+
+[2] loading 13 graphs (12 smallest + largest) ...
+  check: 13/13 | 0.2 min | ETA 0.0 min | configs in RAM 0.3 GB
+    evaluation rows + permutations equal the manifest: OK
+    layout slots beyond tensor rank that are 0: 100.00% (LAYOUT_PAD_FIX=True; OK)
+    configs returned in the requested order: OK
+
+[3] check model 794,727 params | memory 23.0 KB per node x config | largest graph (2,850 nodes after pruning) gets 64 configs per step
+
+[4] forward finite: OK | structural gradient check (64 configs of small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_32_test):
+    inactive: f_out.bias (1)
+    inactive: cat.weight (28)
+    thresholds: INACTIVE_ATOL 1e-07 | ACTIVE_MIN 1e-10
+    observed: inactive |grad| max 5.960e-08 | smallest active |grad| sum 2.028e-10 (blocks.1.T)
+    structural gradient check: OK
+
+[5] learning check: 150 steps on 4 small graphs, tau on UNSEEN configs
+    loss 1.000 -> 0.900 | tau [ 0.054 -0.023  0.02   0.01 ] -> [0.245 0.195 0.186 0.184] -> LEARNS
+
+[6] speed: ~14 s per epoch (174 train graphs per fold) -> 50 epochs ~ 0.2 h per fold -> 1 job(s) of 5.5 h per fold, 5 folds ~ 1.0 GPU-hours
+
+CHECK OK
+check_variant.sh a4_numeric: CHECK OK -> /tc1home/UG/giahan001/SC4000/ablation/logs/check_a4_numeric_20261104_124725.log
+RESULT check a4_numeric 0
+python 3.11.14 | torch 2.14.1+cu126 (CUDA 12.6) | numpy 2.2.6 | pandas 2.3.3 | scipy 1.15.3 | 36 pinned packages checked against env_lock.txt
+ENV OK
+stage identity fold 0 | VARIANT a5_no_instnorm | changed {'INST_NORM': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a5_no_instnorm
+
+VARIANT a5_no_instnorm (base a5_no_instnorm) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a5_no_instnorm
+  setting diff vs a0_full: {'INST_NORM': {'a0': True, 'variant': False}} (preset {'INST_NORM': False})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 794975, '1': 794975, '2': 794975, '3': 794975, '4': 794975} | effective {'0': 794974, '1': 794974, '2': 794974, '3': 794974, '4': 794974}
+  inactive: f_out.bias (1)
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+srun: job 72135 queued and waiting for resources
+srun: job 72135 has been allocated resources
+Tesla V100-PCIE-32GB, 32768 MiB
+stage check fold 0 | VARIANT a5_no_instnorm | changed {'INST_NORM': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a5_no_instnorm
+
+[0] VARIANT a5_no_instnorm | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a5_no_instnorm
+    setting diff vs a0_full: {'INST_NORM': {'a0': True, 'variant': False}}
+    param_count_total {'0': 794975, '1': 794975, '2': 794975, '3': 794975, '4': 794975} | param_count_effective {'0': 794974, '1': 794974, '2': 794974, '3': 794974, '4': 794974}
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+
+[1] folds (train + valid, grouped by model family):
+    graphs per fold: {0: 43, 1: 43, 2: 43, 3: 45, 4: 44} | families: 42
+    every family sits in exactly one fold: OK
+
+[2] loading 13 graphs (12 smallest + largest) ...
+  check: 13/13 | 0.2 min | ETA 0.0 min | configs in RAM 0.3 GB
+    evaluation rows + permutations equal the manifest: OK
+    layout slots beyond tensor rank that are 0: 100.00% (LAYOUT_PAD_FIX=True; OK)
+    configs returned in the requested order: OK
+
+[3] check model 793,695 params | memory 19.9 KB per node x config | largest graph (2,850 nodes after pruning) gets 64 configs per step
+
+[4] forward finite: OK | structural gradient check (64 configs of small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_32_test):
+    inactive: f_out.bias (1)
+    thresholds: INACTIVE_ATOL 1e-07 | ACTIVE_MIN 1e-10
+    observed: inactive |grad| max 5.960e-08 | smallest active |grad| sum 1.016e-10 (blocks.0.T)
+    structural gradient check: OK
+
+[5] learning check: 150 steps on 4 small graphs, tau on UNSEEN configs
+    loss 0.997 -> 0.662 | tau [0.029 0.017 0.031 0.021] -> [0.42  0.382 0.385 0.304] -> LEARNS
+
+[6] speed: ~13 s per epoch (174 train graphs per fold) -> 50 epochs ~ 0.2 h per fold -> 1 job(s) of 5.5 h per fold, 5 folds ~ 0.9 GPU-hours
+
+CHECK OK
+check_variant.sh a5_no_instnorm: CHECK OK -> /tc1home/UG/giahan001/SC4000/ablation/logs/check_a5_no_instnorm_20261104_124802.log
+RESULT check a5_no_instnorm 0
+python 3.11.14 | torch 2.14.1+cu126 (CUDA 12.6) | numpy 2.2.6 | pandas 2.3.3 | scipy 1.15.3 | 36 pinned packages checked against env_lock.txt
+ENV OK
+stage identity fold 0 | VARIANT a6_no_padfix | changed {'LAYOUT_PAD_FIX': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a6_no_padfix
+
+VARIANT a6_no_padfix (base a6_no_padfix) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a6_no_padfix
+  setting diff vs a0_full: {'LAYOUT_PAD_FIX': {'a0': True, 'variant': False}} (preset {'LAYOUT_PAD_FIX': False})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  inactive: f_out.bias (1)
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+srun: job 72136 queued and waiting for resources
+srun: job 72136 has been allocated resources
+Tesla V100-PCIE-32GB, 32768 MiB
+stage check fold 0 | VARIANT a6_no_padfix | changed {'LAYOUT_PAD_FIX': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a6_no_padfix
+
+[0] VARIANT a6_no_padfix | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a6_no_padfix
+    setting diff vs a0_full: {'LAYOUT_PAD_FIX': {'a0': True, 'variant': False}}
+    param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | param_count_effective {'0': 795998, '1': 795998, '2': 795998, '3': 795998, '4': 795998}
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+
+[1] folds (train + valid, grouped by model family):
+    graphs per fold: {0: 43, 1: 43, 2: 43, 3: 45, 4: 44} | families: 42
+    every family sits in exactly one fold: OK
+
+[2] loading 13 graphs (12 smallest + largest) ...
+  check: 13/13 | 0.2 min | ETA 0.0 min | configs in RAM 0.3 GB
+    evaluation rows + permutations equal the manifest: OK
+    layout slots beyond tensor rank that are 0: 100.00% (LAYOUT_PAD_FIX=False; OK)
+    configs returned in the requested order: OK
+
+[3] check model 794,719 params | memory 23.0 KB per node x config | largest graph (2,850 nodes after pruning) gets 64 configs per step
+
+[4] forward finite: OK | structural gradient check (64 configs of small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_32_test):
+    inactive: f_out.bias (1)
+    thresholds: INACTIVE_ATOL 1e-07 | ACTIVE_MIN 1e-10
+    observed: inactive |grad| max 5.960e-08 | smallest active |grad| sum 2.581e-09 (blocks.0.T)
+    structural gradient check: OK
+
+[5] learning check: 150 steps on 4 small graphs, tau on UNSEEN configs
+    loss 0.998 -> 0.503 | tau [ 0.026 -0.01   0.03   0.032] -> [0.544 0.578 0.508 0.434] -> LEARNS
+
+[6] speed: ~14 s per epoch (174 train graphs per fold) -> 50 epochs ~ 0.2 h per fold -> 1 job(s) of 5.5 h per fold, 5 folds ~ 1.0 GPU-hours
+
+CHECK OK
+check_variant.sh a6_no_padfix: CHECK OK -> /tc1home/UG/giahan001/SC4000/ablation/logs/check_a6_no_padfix_20261104_124837.log
+RESULT check a6_no_padfix 0
+python 3.11.14 | torch 2.14.1+cu126 (CUDA 12.6) | numpy 2.2.6 | pandas 2.3.3 | scipy 1.15.3 | 36 pinned packages checked against env_lock.txt
+ENV OK
+stage identity fold 0 | VARIANT a3_no_edges_seed1 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'USE_EDGES': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a3_no_edges_seed1
+
+VARIANT a3_no_edges_seed1 (base a3_no_edges) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a3_no_edges_seed1
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'USE_EDGES': {'a0': True, 'variant': False}} (preset {'USE_EDGES': False, 'TRAIN_SEED': 1})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | effective {'0': 533342, '1': 533342, '2': 533342, '3': 533342, '4': 533342}
+  inactive: f_out.bias (1)
+  inactive: blocks.0.f1.weight (65,536)
+  inactive: blocks.1.f1.weight (65,536)
+  inactive: blocks.0.f1.bias (256)
+  inactive: blocks.1.f1.bias (256)
+  inactive: blocks.0.f2.weight['cols', 256, 512] (65,536)
+  inactive: blocks.1.f2.weight['cols', 256, 512] (65,536)
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+srun: job 72137 queued and waiting for resources
+srun: job 72137 has been allocated resources
+Tesla V100-PCIE-32GB, 32768 MiB
+stage check fold 0 | VARIANT a3_no_edges_seed1 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'USE_EDGES': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a3_no_edges_seed1
+
+[0] VARIANT a3_no_edges_seed1 | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a3_no_edges_seed1
+    setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'USE_EDGES': {'a0': True, 'variant': False}}
+    param_count_total {'0': 795999, '1': 795999, '2': 795999, '3': 795999, '4': 795999} | param_count_effective {'0': 533342, '1': 533342, '2': 533342, '3': 533342, '4': 533342}
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+
+[1] folds (train + valid, grouped by model family):
+    graphs per fold: {0: 43, 1: 43, 2: 43, 3: 45, 4: 44} | families: 42
+    every family sits in exactly one fold: OK
+
+[2] loading 13 graphs (12 smallest + largest) ...
+  check: 13/13 | 0.2 min | ETA 0.0 min | configs in RAM 0.3 GB
+    evaluation rows + permutations equal the manifest: OK
+    layout slots beyond tensor rank that are 0: 100.00% (LAYOUT_PAD_FIX=True; OK)
+    configs returned in the requested order: OK
+
+[3] check model 794,719 params | memory 23.0 KB per node x config | largest graph (2,850 nodes after pruning) gets 64 configs per step
+
+[4] forward finite: OK | structural gradient check (64 configs of small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_32_test):
+    inactive: f_out.bias (1)
+    inactive: blocks.0.f1.weight (65,536)
+    inactive: blocks.1.f1.weight (65,536)
+    inactive: blocks.0.f1.bias (256)
+    inactive: blocks.1.f1.bias (256)
+    inactive: blocks.0.f2.weight['cols', 256, 512] (65,536)
+    inactive: blocks.1.f2.weight['cols', 256, 512] (65,536)
+    thresholds: INACTIVE_ATOL 1e-07 | ACTIVE_MIN 1e-10
+    observed: inactive |grad| max 5.960e-08 | smallest active |grad| sum 1.440e-09 (blocks.1.T)
+    structural gradient check: OK
+
+[5] learning check: 150 steps on 4 small graphs, tau on UNSEEN configs
+    loss 0.999 -> 0.546 | tau [0.026 0.088 0.046 0.053] -> [0.546 0.53  0.494 0.433] -> LEARNS
+
+[6] speed: ~12 s per epoch (174 train graphs per fold) -> 50 epochs ~ 0.2 h per fold -> 1 job(s) of 5.5 h per fold, 5 folds ~ 0.9 GPU-hours
+
+CHECK OK
+check_variant.sh a3_no_edges_seed1: CHECK OK -> /tc1home/UG/giahan001/SC4000/ablation/logs/check_a3_no_edges_seed1_20261104_124912.log
+RESULT check a3_no_edges_seed1 0
+python 3.11.14 | torch 2.14.1+cu126 (CUDA 12.6) | numpy 2.2.6 | pandas 2.3.3 | scipy 1.15.3 | 36 pinned packages checked against env_lock.txt
+ENV OK
+stage identity fold 0 | VARIANT a4_numeric_seed1 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a4_numeric_seed1
+
+VARIANT a4_numeric_seed1 (base a4_numeric) | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a4_numeric_seed1
+  setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}} (preset {'CAT_ENCODING': 'numeric', 'TRAIN_SEED': 1})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 796007, '1': 796007, '2': 796007, '3': 796007, '4': 796007} | effective {'0': 795978, '1': 795978, '2': 795978, '3': 795978, '4': 795978}
+  inactive: f_out.bias (1)
+  inactive: cat.weight (28)
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+srun: job 72138 queued and waiting for resources
+srun: job 72138 has been allocated resources
+Tesla V100-PCIE-32GB, 32768 MiB
+stage check fold 0 | VARIANT a4_numeric_seed1 | changed {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}} | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a4_numeric_seed1
+
+[0] VARIANT a4_numeric_seed1 | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a4_numeric_seed1
+    setting diff vs a0_full: {'TRAIN_SEED': {'a0': 42, 'variant': 1}, 'CAT_ENCODING': {'a0': 'embedding', 'variant': 'numeric'}}
+    param_count_total {'0': 796007, '1': 796007, '2': 796007, '3': 796007, '4': 796007} | param_count_effective {'0': 795978, '1': 795978, '2': 795978, '3': 795978, '4': 795978}
+  source_hash         d614b5e3d98bb65ffa460788e3950d40d480d2fbd480c433da975931409c99f0
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+
+[1] folds (train + valid, grouped by model family):
+    graphs per fold: {0: 43, 1: 43, 2: 43, 3: 45, 4: 44} | families: 42
+    every family sits in exactly one fold: OK
+
+[2] loading 13 graphs (12 smallest + largest) ...
+  check: 13/13 | 0.2 min | ETA 0.0 min | configs in RAM 0.3 GB
+    evaluation rows + permutations equal the manifest: OK
+    layout slots beyond tensor rank that are 0: 100.00% (LAYOUT_PAD_FIX=True; OK)
+    configs returned in the requested order: OK
+
+[3] check model 794,727 params | memory 23.0 KB per node x config | largest graph (2,850 nodes after pruning) gets 64 configs per step
+
+[4] forward finite: OK | structural gradient check (64 configs of small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_32_test):
+    inactive: f_out.bias (1)
+    inactive: cat.weight (28)
+    thresholds: INACTIVE_ATOL 1e-07 | ACTIVE_MIN 1e-10
+    observed: inactive |grad| max 5.960e-08 | smallest active |grad| sum 9.649e-10 (blocks.0.T)
+    structural gradient check: OK
+
+[5] learning check: 150 steps on 4 small graphs, tau on UNSEEN configs
+    loss 1.000 -> 0.750 | tau [ 0.049 -0.022 -0.004  0.005] -> [0.381 0.395 0.317 0.32 ] -> LEARNS
+
+[6] speed: ~14 s per epoch (174 train graphs per fold) -> 50 epochs ~ 0.2 h per fold -> 1 job(s) of 5.5 h per fold, 5 folds ~ 1.0 GPU-hours
+
+CHECK OK
+check_variant.sh a4_numeric_seed1: CHECK OK -> /tc1home/UG/giahan001/SC4000/ablation/logs/check_a4_numeric_seed1_20261104_124947.log
+RESULT check a4_numeric_seed1 0
+=== FREEZE RUN DONE

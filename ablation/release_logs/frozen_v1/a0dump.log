@@ -1,0 +1,10 @@
+srun: job 72139 queued and waiting for resources
+srun: job 72139 has been allocated resources
+TC1N05
+Tesla V100-PCIE-32GB, GPU-f09bab20-14a5-704a-b6c4-4ee2e26089b3, 32768 MiB
+stage a0dump fold 0 | VARIANT a0_full | changed none (A0) | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/freeze_v1/v0/tpu_ablation/out_a0_full
+  a0dump: 3/3 | 0.0 min | ETA 0.0 min | configs in RAM 0.0 GB
+A0 dump (a0_full, graphs ['small_bert_bert_en_uncased_L-2_H-512_A-8_batch_size_32_test', 'small_bert_bert_en_uncased_L-2_H-512_A-8_batch_size_64_test', 'small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_16_test']) -> /tc1home/UG/giahan001/freeze_v1/a0_v0.pt
+stage a0dump fold 0 | VARIANT a0_full | changed none (A0) | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/SC4000/ablation/out_a0_full
+  a0dump: 3/3 | 0.0 min | ETA 0.0 min | configs in RAM 0.0 GB
+A0 dump (a0_full, graphs ['small_bert_bert_en_uncased_L-2_H-512_A-8_batch_size_32_test', 'small_bert_bert_en_uncased_L-2_H-512_A-8_batch_size_64_test', 'small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_16_test']) -> /tc1home/UG/giahan001/freeze_v1/a0_v1.pt

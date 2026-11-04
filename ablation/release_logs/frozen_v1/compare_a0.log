@@ -1,0 +1,7 @@
+v0: /tc1home/UG/giahan001/freeze_v1/a0_v0.pt (source 7ba0feb24aa0, a0_full) | v1: /tc1home/UG/giahan001/freeze_v1/a0_v1.pt (source d614b5e3d98b, a0_full)
+  scores small_bert_bert_en_uncased_L-2_H-512_A-8_batch_size_32_test: max |diff| 0.00e+00 -> OK
+  scores small_bert_bert_en_uncased_L-2_H-512_A-8_batch_size_64_test: max |diff| 0.00e+00 -> OK
+  scores small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_16_test: max |diff| 0.00e+00 -> OK
+  after one training step: max |diff| 0.00e+00 (op.weight) -> OK
+tolerances: scores {'rtol': 1e-05, 'atol': 1e-06} | one step {'rtol': 0.0001, 'atol': 1e-06}
+A0 UNCHANGED
