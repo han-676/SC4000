@@ -79,6 +79,60 @@ The current study omits A3 (no graph edges). Message passing stays enabled. This
 
 ---
 
+## Current execution status (2026-11-05)
+
+Frozen v2 is published. Person 2 passed Phase 3 preflight and completed Phase 4 training for both assigned variants (A1 and A2, 5/5 folds each). Both result ZIPs have been downloaded to their Mac. Phase 5 remains open until Person 1 receives and validates both archives. This status entry updates the repository handoff only; the immutable `frozen_v2.zip`, its embedded document and its release checksum remain unchanged.
+
+| Person / account | Phase 3 status | Evidence / next action |
+|---|---|---|
+| P2 / `vanthang001` | **PASSED; Phase 4 complete** | A0/A1/A2 preflight jobs 72204/72205/72206 passed. A1 and A2 each finished 5/5 training folds; result ZIPs downloaded. Next: Person 1 receives and validates both archives. |
+| P1 | Not confirmed in this status record | Record own-account preflight and confirm the team gate. Release validation evidence is recorded separately in `ablation/PROGRESS.md`. |
+| P3 | Not confirmed in this status record | Record own-account preflight on frozen v2 and report to Person 1. |
+
+### Person 2 preflight record
+
+- Package: `frozen_v2.zip`; SHA-256 `fa91d6d9a56427b54b60e5b85a0f7cf75457814c60bc9b38bd9b69216ef43931`.
+- Account: `vanthang001`; directory: `/tc1home/UG/vanthang001/person2_phase3/tpu_ablation`.
+- Archive checksum matched and all 38 entries in `RELEASE_SHA256.txt` passed.
+- Environment: Python 3.11.14, Torch 2.14.1+cu126 / CUDA 12.6; all 36 locked package checks passed (`ENV OK`); Tesla V100-PCIE-32GB.
+- All four identities below matched the release in all three checks.
+- Warnings: none reported in these preflight checks. Subsequent official training completion is recorded below.
+
+| Identity | Verified value |
+|---|---|
+| `source_hash` | `b15b0032af61f9315d94f55bdb10a2b218f3e8c982495aaa77a1ae91c0bdb0e3` |
+| `data_manifest_hash` | `74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9` |
+| `fold_hash` | `c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d` |
+| `eval_hash` | `e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a` |
+
+| Variant | Job | Total / effective parameters (per-fold identity) | Result | Log under `logs/` |
+|---|---:|---:|---|---|
+| `a0_full` | 72204 | 795999 / 795998 | CHECK OK | `check_a0_full_20261104_165520.log` |
+| `a1_no_cross` | 72205 | 795999 / 664924 | CHECK OK | `check_a1_no_cross_20261104_165616.log` |
+| `a2_no_se` | 72206 | 762655 / 762654 | CHECK OK | `check_a2_no_se_20261104_165654.log` |
+
+Evidence reviewed: Person 2's terminal output, including wrapper success for all three checks. The full preflight logs remain on their TC1 account; their archive has not yet been verified in this repository. Preserve them for the handoff. These quick checks are preflight evidence, not five-fold ablation results.
+
+### Person 2 training and result-return record (2026-11-05)
+
+| Variant | Phase 4 | Packaging / local transfer | Cluster evidence |
+|---|---|---|---|
+| `a1_no_cross` | **Complete: 5/5 folds** | Packaging succeeded (about 20 MB); downloaded to `~/Downloads/result_a1_no_cross.zip`; local SHA-256 matches the cluster packaging output | Initial submission 72208; fold-3 log `ab_a1_no_cross_f3_72249.out`; fold-4 log `ab_a1_no_cross_f4_72258.out`; status lists completed folds 0–4 |
+| `a2_no_se` | **Complete: 5/5 folds** | Downloaded to `~/Downloads/result_a2_no_se.zip` (about 19 MB); local checksum recorded; cluster packaging checksum comparison is not yet confirmed in this record | Fold-3 log `ab_a2_no_se_f3_72278.out`; fold-4 log `ab_a2_no_se_f4_72286.out`; status lists completed folds 0–4 |
+
+| Result archive | SHA-256 of downloaded file |
+|---|---|
+| `result_a1_no_cross.zip` | `a6e03cc706252d1d1a83b1255fc615512bbc8f1236dbf2f4a0de7bdff0f167b2` |
+| `result_a2_no_se.zip` | `b871c7c609c4ae8c69fb533817768102180956fd9f1d14f4c380403a5e43752c` |
+
+**Repository handoff:** both original ZIPs are stored at `ablation/results/result_a1_no_cross.zip` and `ablation/results/result_a2_no_se.zip` as regular Git files. Person 1 can retrieve them by pulling the `ablation` branch; no LFS step is required for these archives. Run `cd ablation/results && sha256sum -c SHA256SUMS` (macOS: `shasum -a 256 -c SHA256SUMS`). See `ablation/results/README.md` for the validation and acceptance record.
+
+The downloaded checksums above were verified locally. A1 packaging printed all four identities matching frozen v2. Independent local validation of both ZIPs passed: ZIP integrity, all internal manifest sizes/checksums, packaged source/manifests, intended variant changes, five done-fold records, 218 unique held-out graphs and matching best/last-epoch graph sets. Person 1's receipt/acceptance and common comparative analysis remain pending. No complete-study effect or aggregate score is inferred from the displayed fold logs.
+
+**Next for Phase 5:** confirm A2's checksum against the cluster copy, transfer both ZIPs and their checksums to Person 1, and obtain confirmation that source/data/fold/evaluation identities, each archive manifest and all five folds are valid. Retain the result folders, best checkpoints and resume states on TC1 until Person 1 confirms the handoff. Person 2's Phase 5 closes only after that acceptance; Phase 6 analysis belongs to Person 1. Other teammates' progress is not established by this P2 update.
+
+---
+
 ## 1. Project in one paragraph
 
 This project predicts the relative runtime of compiler configurations in the Google TpuGraphs dataset.
