@@ -1,5 +1,7 @@
 # Width sweep handoff — vanthang001
 
+**Later update (2026-11-05):** the same account also completed the depth sweep. The [combined handoff](WIDTH_DEPTH_SWEEPS_vanthang001.md) includes all original width results unchanged, depths 3/4 and the original full-precision `hp_report.csv`. Use that combined archive for analysis; this document and the width-only archive remain the historical Job 2 record.
+
 Status (2026-11-05): assigned Job 2 finished; result archive packaged, downloaded and checksum-verified. Analysis teammate acceptance and combined LR/width/depth selection remain pending. No additional tuning or final 100-epoch job was run by this account.
 
 ## Run and provenance

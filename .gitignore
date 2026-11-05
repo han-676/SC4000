@@ -4,6 +4,7 @@ __pycache__/
 data/
 *.zip
 !tpu_baseline/results/hp_results_vanthang001.zip
+!tpu_baseline/results/hp_results_vanthang001_width_depth.zip
 eda_out/
 submissions/
 outputs/

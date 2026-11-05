@@ -1,6 +1,8 @@
 # Baseline tuning guide: 3 jobs (learning rate, width, depth)
 
-**Completed handoff (2026-11-05):** Job 2, account `vanthang001`, job 72296, finished all four widths with five folds each at the default learning rate. [Width-sweep results](results/WIDTH_SWEEP_vanthang001.md) records all observed rows, checksums, the width-512 recommendation and the analysis-owner steps. See [results/README.md](results/README.md) for archive retrieval. No baseline code or job-script settings were changed. This status does not imply the other two jobs or the final 100-epoch run are complete.
+**Latest handoff (2026-11-05):** `vanthang001` completed Job 2 (width, 72296) and Job 3 (depth, 72435), both at the default LR 0.001. The depth job reused the completed width-256/depth-2 default. [Combined width/depth results](results/WIDTH_DEPTH_SWEEPS_vanthang001.md) provides all six settings and the original `hp_report.csv`; [retrieval instructions](results/README.md) include the Git LFS download for the combined ZIP. Separate recommendations are width 512 and depth 4; their combination is untested. LR-sweep completion and the final 100-epoch run are not established by this handoff.
+
+**Earlier width-only handoff (2026-11-05):** Job 2, account `vanthang001`, job 72296, finished all four widths with five folds each at the default learning rate. [Width-sweep results](results/WIDTH_SWEEP_vanthang001.md) preserves that original record. The combined handoff above is the current delivery; code and scripts remain unchanged.
 
 **Model:** the **baseline** (`baseline.py`: raw layout/config numbers, plain GraphSAGE with mean aggregation).
 **Data:** `layout:nlp:default`.
@@ -120,7 +122,7 @@ comparison table.
 ### C1. Each person packs their results (small: no resume states)
 ```bash
 cd ~/tpu_baseline
-zip -r ~/hp_results_$USER.zip out_hp_* logs/hp_* -x "*/state_*.pt"
+zip -r ~/hp_results_$USER.zip out_hp_* logs/hp_* hp_report.csv -x "*/state_*.pt"
 ```
 Download `~/hp_results_<user>.zip` with WinSCP and send it to the person doing the analysis (Person 1).
 
