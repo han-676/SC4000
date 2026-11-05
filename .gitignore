@@ -3,6 +3,7 @@ __pycache__/
 .DS_Store
 data/
 *.zip
+!tpu_baseline/results/hp_results_vanthang001.zip
 eda_out/
 submissions/
 outputs/

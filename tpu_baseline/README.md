@@ -1,5 +1,7 @@
 # Baseline (layout:nlp:default): TpuGraphs-style GraphSAGE in our pipeline
 
+**2026-11-05 — width sweep complete:** `vanthang001` finished job 72296 (widths 256/128/512/64, five folds each, LR 0.001, depth 2, 50 epochs). The [width handoff](results/WIDTH_SWEEP_vanthang001.md) contains all four results and the recommendation; [results/README.md](results/README.md) explains archive retrieval and checksum verification. Analysis-owner acceptance and the combined tuning decision remain pending.
+
 `baseline.py` is built from our best-model script (`tpu_nlp_default/tpu_nlp.py`).
 
 **Kept identical:** data loading, folds, training recipe and evaluation.

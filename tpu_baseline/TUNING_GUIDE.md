@@ -1,5 +1,7 @@
 # Baseline tuning guide: 3 jobs (learning rate, width, depth)
 
+**Completed handoff (2026-11-05):** Job 2, account `vanthang001`, job 72296, finished all four widths with five folds each at the default learning rate. [Width-sweep results](results/WIDTH_SWEEP_vanthang001.md) records all observed rows, checksums, the width-512 recommendation and the analysis-owner steps. See [results/README.md](results/README.md) for archive retrieval. No baseline code or job-script settings were changed. This status does not imply the other two jobs or the final 100-epoch run are complete.
+
 **Model:** the **baseline** (`baseline.py`: raw layout/config numbers, plain GraphSAGE with mean aggregation).
 **Data:** `layout:nlp:default`.
 **Each setting** = full **5-fold CV, 50 epochs**, giving a mean τ over 218 graphs, the 5 fold scores and per-graph
