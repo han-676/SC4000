@@ -5,6 +5,7 @@ data/
 *.zip
 !ablation/results/result_a1_no_cross.zip
 !ablation/results/result_a2_no_se.zip
+!ablation/results/result_a4_numeric.zip
 eda_out/
 submissions/
 outputs/
