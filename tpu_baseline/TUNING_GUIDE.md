@@ -1,6 +1,8 @@
 # Baseline tuning guide: 3 jobs (learning rate, width, depth)
 
-**Latest handoff (2026-11-05):** `vanthang001` completed Job 2 (width, 72296) and Job 3 (depth, 72435), both at the default LR 0.001. The depth job reused the completed width-256/depth-2 default. [Combined width/depth results](results/WIDTH_DEPTH_SWEEPS_vanthang001.md) provides all six settings and the original `hp_report.csv`; [retrieval instructions](results/README.md) include the Git LFS download for the combined ZIP. Separate recommendations are width 512 and depth 4; their combination is untested. LR-sweep completion and the final 100-epoch run are not established by this handoff.
+**Latest handoff (2026-11-06):** `giahan001` completed Job 1 (learning rate, 72481). No setting passes the decision rule, so the recommendation is to keep LR 0.001. See [LR-sweep results](results/LR_SWEEP_giahan001.md). All three jobs are now complete; the final 100-epoch run isn't established by this handoff.
+
+**Width and depth handoff (2026-11-05):** `vanthang001` completed Job 2 (width, 72296) and Job 3 (depth, 72435), both at the default LR 0.001. The depth job reused the completed width-256/depth-2 default. [Combined width/depth results](results/WIDTH_DEPTH_SWEEPS_vanthang001.md) provides all six settings and the original `hp_report.csv`; [retrieval instructions](results/README.md) include the Git LFS download for the combined ZIP. Separate recommendations are width 512 and depth 4; their combination is untested. LR-sweep completion and the final 100-epoch run are not established by this handoff.
 
 **Earlier width-only handoff (2026-11-05):** Job 2, account `vanthang001`, job 72296, finished all four widths with five folds each at the default learning rate. [Width-sweep results](results/WIDTH_SWEEP_vanthang001.md) preserves that original record. The combined handoff above is the current delivery; code and scripts remain unchanged.
 
