@@ -111,7 +111,7 @@ You can log out; it keeps going.
 
 ```bash
 squeue -u $USER                                         # R = running, PD = waiting for a GPU (normal)
-grep -hE "^===|valid top5|exit code|ALL DONE|FAILED|RESUBMIT" logs/tile_abl_*.out | tail -20
+grep -hE "^===|valid top5|exit code|ALL DONE|FAILED|RESUBMIT|WARNING" logs/tile_abl_*.out | tail -20
 ```
 What you should see: a `=== <variant> seed N` line per job, a `valid top5 ... tau ...` line every 2 epochs, and
 `exit code 3` when a job stops for the time limit (the next job prints `RESUMING`). Each finished run writes
@@ -140,7 +140,8 @@ You may leave out the `state_seed*.pt` files (resume checkpoints, not needed). N
 | `no processed tile files ... run: prepare.py` in a training log | Step 3 not done, or `SC4000_DATA` differs between the prepare job and the training jobs. |
 | `CUDA available: False` / `torch cannot use the GPU` | Send Phuc the `.out` and `.err` logs of that job. |
 | Job stays `PD` with reason `QOSMaxGRESPerUser` or `QOSMaxJobsPerUserLimit` | You have another job running; it starts when that one ends. Do not submit more. |
-| Log says `COULD NOT RESUBMIT` | You hit the 2-job limit; once the other job is done, run the `sbatch` command printed in the log. |
+| Log says `COULD NOT RESUBMIT` | Usually the 2-job limit: once your other job is done, run the `sbatch` command printed in the log. If `logs/tile_abl_<jobid>.err` shows `fetch_config: DNS SRV lookup failed`, your `ablation/train_job.sh` is outdated: `git pull`. |
+| Log says `WARNING: SLURM commands do not work inside this job` | The chain will stop after this run. Send Phuc the `.out` and `.err` logs; continue with the printed `sbatch` command meanwhile. |
 | Log says `TRAINING FAILED` | Look at the matching `logs/tile_abl_<jobid>.err`; send it to Phuc if unclear. Then resubmit step 5. |
 
 ## For Phuc: building the results table

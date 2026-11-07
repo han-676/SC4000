@@ -20,7 +20,10 @@
 # Finished seeds are skipped, so resubmitting the same command after a crash continues where it stopped.
 cd "$SLURM_SUBMIT_DIR"
 [ -f .venv/py_module.txt ] || { echo "no .venv: run bash ablation/setup_env.sh first"; exit 1; }
-module purge >/dev/null 2>&1 || true  # drop modules inherited from the submitting shell
+SAVED_SLURM_CONF=${SLURM_CONF:-}
+module purge >/dev/null 2>&1 || true  # drop modules inherited from the submitting shell (e.g. anaconda)...
+module load slurm >/dev/null 2>&1 || true  # ...but purge also drops slurm (SLURM_CONF), which sbatch needs to resubmit
+[ -z "${SLURM_CONF:-}" ] && [ -n "$SAVED_SLURM_CONF" ] && export SLURM_CONF=$SAVED_SLURM_CONF
 module load "$(cat .venv/py_module.txt)"
 source .venv/bin/activate
 export PYTHONUNBUFFERED=1
@@ -53,6 +56,8 @@ fi
 for v in ${QUEUE//:/ }; do flags_for "$v" >/dev/null || { echo "unknown variant '$v' in QUEUE"; exit 1; }; done
 python -c "import torch, sys; sys.exit(0 if torch.cuda.is_available() else 1)" \
     || { echo "torch cannot use the GPU: stopping (see ABLATIONS.md, troubleshooting)"; exit 1; }
+squeue -h -j "$SLURM_JOB_ID" >/dev/null 2>&1 \
+    || echo "WARNING: SLURM commands do not work inside this job, so it will not be able to resubmit itself"
 SEED=${SEED:-0}; NSEEDS=${NSEEDS:-3}
 VARIANT=${QUEUE%%:*}
 REST=${QUEUE#*:}; [ "$REST" = "$QUEUE" ] && REST=""
