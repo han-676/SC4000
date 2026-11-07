@@ -1,0 +1,4 @@
+# Shell scripts run on TC1 (Linux): always LF, even in Windows checkouts (core.autocrlf=true would make them CRLF,
+# and bash then fails with "syntax error: unexpected end of file").
+*.sh text eol=lf
+ablation/requirements.txt text eol=lf

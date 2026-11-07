@@ -6,7 +6,9 @@
     uv run tile_train.py --stage predict --base-submission data/sample_submission.csv
                                                         # ensemble every finished seed + twin lookup -> tile rows
 
-Reads the files written by `prepare.py --collections tile:xla` (common.PROCESSED_DIR) and writes to out/tile/.
+Reads the files written by `prepare.py --collections tile:xla` (common.PROCESSED_DIR) and writes to out/tile/
+(or out/tile_ablations/<name>/ with --name). Ablation switches (defaults = the full model): --layers 0, --join late,
+--loss mse, --no-node-feat, --undirected; see ABLATIONS.md.
 Convention: the model gives every config a score, HIGHER = FASTER. Each config is scored on its own (no attention
 across configs), so a score never depends on which other configs share the batch.
 """
@@ -30,6 +32,7 @@ from common import PROCESSED_DIR
 from metrics import tile_score
 
 OUT = Path(__file__).parent / "out" / "tile"
+ABLATION_OUT = Path(__file__).parent / "out" / "tile_ablations"
 N_OPCODES = 128  # opcodes are 0..119
 
 
@@ -42,6 +45,11 @@ def parse_args(argv=None):
     ap.add_argument("--layers", type=int, default=3, help="GraphSAGE layers (0 with --join late ~ the paper's MLP baseline)")
     ap.add_argument("--op-emb", type=int, default=32)
     ap.add_argument("--join", choices=["early", "late"], default="early")
+    ap.add_argument("--no-node-feat", action="store_true",
+                    help="ablation: drop the node features (nodes get only the opcode embedding)")
+    ap.add_argument("--undirected", action="store_true",
+                    help="ablation: one mean over all neighbours instead of separate producer and consumer means")
+    ap.add_argument("--name", default="", help="run name: outputs go to out/tile_ablations/<name>/ instead of out/tile/")
     # training
     ap.add_argument("--loss", choices=["listmle", "hinge", "mse"], default="listmle")
     ap.add_argument("--topk", type=int, default=0, help="ListMLE: only the first k positions of the true order (0 = all)")
@@ -120,8 +128,9 @@ class GraphBatch:
         self.op = torch.cat([k.op for k in kernels]).to(device)
         self.batch = torch.repeat_interleave(torch.arange(len(kernels)), torch.tensor(sizes)).to(device)
         n = len(self.op)
-        self.deg_in = torch.bincount(self.dst, minlength=n).clamp(min=1)
-        self.deg_out = torch.bincount(self.src, minlength=n).clamp(min=1)
+        deg_in, deg_out = torch.bincount(self.dst, minlength=n), torch.bincount(self.src, minlength=n)
+        self.deg_in, self.deg_out = deg_in.clamp(min=1), deg_out.clamp(min=1)
+        self.deg_all = (deg_in + deg_out).clamp(min=1)  # all neighbours, for --undirected
         self.n_nodes = torch.tensor(sizes, device=device)
         self.n_graphs = len(kernels)
 
@@ -151,15 +160,21 @@ def per_node(t, like):
 
 
 class SageLayer(nn.Module):
-    """h <- h + MLP([h, mean of producers, mean of consumers]), pre-LayerNorm, separately for every config."""
+    """h <- h + MLP([h, mean of producers, mean of consumers]), pre-LayerNorm, separately for every config.
+    directed=False (ablation): h <- h + MLP([h, mean of all neighbours]), edge direction ignored."""
 
-    def __init__(self, hidden):
+    def __init__(self, hidden, directed=True):
         super().__init__()
+        self.directed = directed
         self.norm = nn.LayerNorm(hidden)
-        self.mlp = nn.Sequential(nn.Linear(3 * hidden, 2 * hidden), nn.GELU(), nn.Linear(2 * hidden, hidden))
+        n_in = (3 if directed else 2) * hidden
+        self.mlp = nn.Sequential(nn.Linear(n_in, 2 * hidden), nn.GELU(), nn.Linear(2 * hidden, hidden))
 
     def forward(self, h, g):
         z = self.norm(h)
+        if not self.directed:
+            m_all = torch.zeros_like(z).index_add_(0, g.dst, z[g.src]).index_add_(0, g.src, z[g.dst])
+            return h + self.mlp(torch.cat([z, m_all / per_node(g.deg_all, z)], -1))
         m_in = torch.zeros_like(z).index_add_(0, g.dst, z[g.src]) / per_node(g.deg_in, z)
         m_out = torch.zeros_like(z).index_add_(0, g.src, z[g.dst]) / per_node(g.deg_out, z)
         return h + self.mlp(torch.cat([z, m_in, m_out], -1))
@@ -167,17 +182,20 @@ class SageLayer(nn.Module):
 
 class TileModel(nn.Module):
     """early join: the config vector is joined onto every node before message passing (paper: EarlySAGE).
-    late join: message passing on the graph alone, config appended after pooling (paper: LateSAGE)."""
+    late join: message passing on the graph alone, config appended after pooling (paper: LateSAGE).
+    node_feat=False / directed=False are ablations (defaults = full model; old checkpoints load with the defaults)."""
 
-    def __init__(self, n_node, n_cfg, hidden=128, layers=3, op_emb=32, join="early"):
+    def __init__(self, n_node, n_cfg, hidden=128, layers=3, op_emb=32, join="early", node_feat=True, directed=True):
         super().__init__()
-        self.hparams = dict(n_node=n_node, n_cfg=n_cfg, hidden=hidden, layers=layers, op_emb=op_emb, join=join)
+        self.hparams = dict(n_node=n_node, n_cfg=n_cfg, hidden=hidden, layers=layers, op_emb=op_emb, join=join,
+                            node_feat=node_feat, directed=directed)
         self.join = join
+        self.node_feat = node_feat
         self.op = nn.Embedding(N_OPCODES, op_emb)
-        self.node_in = mlp(n_node + op_emb, hidden)
+        self.node_in = mlp((n_node if node_feat else 0) + op_emb, hidden)
         self.cfg_in = mlp(n_cfg, hidden)
         self.join_in = nn.Sequential(nn.Linear(2 * hidden, hidden), nn.GELU()) if join == "early" else None
-        self.layers = nn.ModuleList(SageLayer(hidden) for _ in range(layers))
+        self.layers = nn.ModuleList(SageLayer(hidden, directed) for _ in range(layers))
         self.norm = nn.LayerNorm(hidden)
         head_in = 2 * hidden + (hidden if join == "late" else 0)
         self.head = nn.Sequential(nn.Linear(head_in, hidden), nn.GELU(), nn.Linear(hidden, 1))
@@ -185,7 +203,8 @@ class TileModel(nn.Module):
     def forward(self, g, cfg):
         """g: GraphBatch of B kernels, cfg: (B, K, n_cfg) -> scores (B, K), higher = faster."""
         K = cfg.shape[1]
-        v = self.node_in(torch.cat([g.x, self.op(g.op)], -1))  # (N, H)
+        op = self.op(g.op)
+        v = self.node_in(torch.cat([g.x, op], -1) if self.node_feat else op)  # (N, H)
         c = self.cfg_in(cfg)  # (B, K, H)
         if self.join == "early":
             h = self.join_in(torch.cat([v.unsqueeze(1).expand(-1, K, -1), c[g.batch]], -1))  # (N, K, H)
@@ -204,7 +223,13 @@ class TileModel(nn.Module):
 
 
 def build_model(args, kernel):
-    return TileModel(kernel.x.shape[1], kernel.cfg.shape[1], args.hidden, args.layers, args.op_emb, args.join)
+    return TileModel(kernel.x.shape[1], kernel.cfg.shape[1], args.hidden, args.layers, args.op_emb, args.join,
+                     node_feat=not args.no_node_feat, directed=not args.undirected)
+
+
+def out_dir(args):
+    """out/tile/ for the main model, out/tile_ablations/<name>/ for a named (ablation) run."""
+    return ABLATION_OUT / args.name if args.name else OUT
 
 
 # ---------------------------------------------------------------- losses (s: scores, rt: runtimes, mask: real configs)
@@ -364,9 +389,10 @@ def evaluate(model, kernels, args):
 # ---------------------------------------------------------------- stages
 
 def stage_train(args):
-    OUT.mkdir(parents=True, exist_ok=True)
+    out = out_dir(args)
+    out.mkdir(parents=True, exist_ok=True)
     tag = f"seed{args.seed}"
-    state_p, best_p, done_p = OUT / f"state_{tag}.pt", OUT / f"model_{tag}.pt", OUT / f"done_{tag}.json"
+    state_p, best_p, done_p = out / f"state_{tag}.pt", out / f"model_{tag}.pt", out / f"done_{tag}.json"
     if done_p.exists():
         print(f"{tag} already finished: {done_p.read_text()}")
         return
@@ -414,7 +440,7 @@ def stage_train(args):
                 line += " *best*"
                 save_atomic({"model": model.state_dict(), "hparams": model.hparams, "epoch": ep, "valid": m,
                              "args": {k: str(v) for k, v in vars(args).items()}}, best_p)
-            pd.DataFrame(hist).to_csv(OUT / f"history_{tag}.csv", index=False)
+            pd.DataFrame(hist).to_csv(out / f"history_{tag}.csv", index=False)
         save_atomic(dict(model=model.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(),
                          epoch=ep, best=best, hist=hist), state_p)
         ep_times.append(time.time() - t0)
@@ -423,7 +449,7 @@ def stage_train(args):
     ck = torch.load(best_p, map_location=args.device, weights_only=False)
     model.load_state_dict(ck["model"])
     table = evaluate(model, valid, args)[1]
-    table.to_csv(OUT / f"valid_{tag}.csv", index=False)
+    table.to_csv(out / f"valid_{tag}.csv", index=False)
     res = dict(seed=args.seed, best_epoch=ck["epoch"], valid=summarise(table))
     done_p.write_text(json.dumps(res, indent=2))
     print(f"\n{tag} DONE | best epoch {ck['epoch']} | valid {json.dumps(res['valid'])}", flush=True)
@@ -447,9 +473,10 @@ def ensemble_scores(models, k, args):
 
 
 def stage_predict(args):
-    paths = sorted(OUT.glob("model_seed*.pt"))
+    out = out_dir(args)
+    paths = sorted(out.glob("model_seed*.pt"))
     if not paths:
-        sys.exit(f"no trained models in {OUT}; run --stage train first")
+        sys.exit(f"no trained models in {out}; run --stage train first")
     loaded = [load_model(p, args.device) for p in paths]
     models = [m for m, _ in loaded]
     for p, (_, ck) in zip(paths, loaded):
@@ -472,7 +499,7 @@ def stage_predict(args):
         order = rank_configs(ensemble_scores(models, k, args), k.twin if lookup else None,
                              default_row(k) if args.hedge_default else None)
         preds[f"tile:xla:{k.name}"] = ";".join(map(str, k.idx[order[:5]]))
-    pred_p = OUT / "tile_predictions.csv"
+    pred_p = out / "tile_predictions.csv"
     pd.DataFrame({"ID": list(preds), "TopConfigs": list(preds.values())}).to_csv(pred_p, index=False)
     print(f"{len(preds)} test kernels -> {pred_p} (twin lookup {'on' if lookup else 'off'}, "
           f"{sum(k.has_twin for k in test)} kernels have a twin; default in slot 5 {'on' if args.hedge_default else 'off'})")
@@ -484,7 +511,7 @@ def stage_predict(args):
         if missing:
             sys.exit(f"{len(missing)} tile IDs in {args.base_submission} have no prediction, e.g. {next(iter(missing))}")
         sub.loc[rows, "TopConfigs"] = sub.loc[rows, "ID"].map(preds)
-        out_p = OUT / "submission_with_tile.csv"
+        out_p = out / "submission_with_tile.csv"
         sub.to_csv(out_p, index=False)
         print(f"replaced {rows.sum()} tile rows of {len(sub)} in {args.base_submission} -> {out_p}")
 
@@ -541,7 +568,9 @@ def stage_check(args):
     valid = load_split("valid", limit=60)
     set_seed(args.seed)
     model = build_model(args, train[0]).to(args.device)
-    print(f"\n[2] model: {sum(p.numel() for p in model.parameters()):,} params, join={args.join}, layers={args.layers}")
+    print(f"\n[2] model: {sum(p.numel() for p in model.parameters()):,} params, join={args.join}, layers={args.layers}, "
+          f"loss={args.loss}, node features={'off' if args.no_node_feat else 'on'}, "
+          f"messages={'undirected' if args.undirected else 'directed'}")
     model.eval()
     ks = train[:3]
     rows = [np.arange(min(16, k.c)) for k in ks]

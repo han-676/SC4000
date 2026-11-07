@@ -40,6 +40,8 @@ set `SC4000_DATA` to that) or a lab server.
   `check`, `baselines`, `train --seed N` (resumable) and `predict` (seed ensemble + twin lookup, patches the tile rows
   of a submission CSV); outputs in `out/tile/`
 - `tile_job.sh`: SLURM job for `tile_train.py` on the TC1 GPU cluster (usage in its header)
+- `ablation/` + `ABLATIONS.md`: tile ablation study on TC1 (env setup, data prep and training jobs, `summary.py`
+  for the results table); outputs in `out/tile_ablations/<variant>/`
 
 ## Tile model
 ```bash
@@ -49,6 +51,10 @@ uv run tile_train.py --stage baselines       # floors on valid
 uv run tile_train.py --stage train --seed 0  # GPU recommended; repeat for seeds 1, 2
 uv run tile_train.py --stage predict --base-submission data/sample_submission.csv
 ```
+Ablations (full model with one component changed, plus a minimal baseline with all five changes): flags
+`--layers 0`, `--join late`, `--loss mse`, `--no-node-feat`, `--undirected`, and `--name <variant>` for a separate
+output folder. How to run them on TC1: [ABLATIONS.md](ABLATIONS.md).
+
 Config 0 of every tile kernel is the compiler's default (its runtime is the normaliser): submitting configs 0-4
 already scores ~0.976 on valid, so that is the bar to beat. `predict --hedge-default` always keeps config 0 in slot 5.
 
