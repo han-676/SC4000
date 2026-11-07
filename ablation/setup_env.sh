@@ -13,11 +13,19 @@ VENV=.venv
 
 module purge >/dev/null 2>&1 || true  # drop anaconda etc. from the calling shell, so python3 is the module's
 module load "$PY_MODULE" || { echo "module $PY_MODULE not found; pick one from: module avail python"; exit 1; }
-echo "using $(command -v python3): $(python3 --version)"
+# The module may provide only python3.X (plain `python3` can still be the system 3.9 in /usr/bin): ask for python3.X.
+PY_VER=${PY_MODULE##*/}; PY_VER=$(echo "$PY_VER" | cut -d. -f1,2)   # python/3.12(.x) -> 3.12
+PY=$(command -v "python$PY_VER" || true)
+if [ -z "$PY" ] || [ "$("$PY" -c 'import sys; print("%d.%d" % sys.version_info[:2])')" != "$PY_VER" ]; then
+    echo "module $PY_MODULE gives no python$PY_VER. Found: $(command -v python3 "python$PY_VER" 2>/dev/null | tr '\n' ' ')"
+    echo "send this output to Phuc"; exit 1
+fi
+echo "using $PY: $("$PY" --version)"
 
-if ! "$VENV/bin/python" -m pip show torch >/dev/null 2>&1; then
-    rm -rf "$VENV"
-    python3 -m venv "$VENV"
+if ! "$VENV/bin/python" -c "import sys; assert sys.version_info[:2] == tuple(map(int, '$PY_VER'.split('.')))" \
+        2>/dev/null || ! "$VENV/bin/python" -m pip show torch >/dev/null 2>&1; then
+    rm -rf "$VENV"  # missing, wrong Python (e.g. an earlier attempt with 3.9) or torch not installed: rebuild
+    "$PY" -m venv "$VENV"
     "$VENV/bin/python" -m pip install --upgrade pip
     "$VENV/bin/python" -m pip install --no-cache-dir -r ablation/requirements.txt
 fi
