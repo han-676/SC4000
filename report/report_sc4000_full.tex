@@ -1,0 +1,391 @@
+%File: report_sc4000_full.tex  (AAAI 2025 template)
+%Full version matching report_sc4000_full.pdf. Compile in Overleaf (AAAI 2025) with
+%aaai25.sty, aaai25.bst, report_sc4000.bib, and images fig_ablation.png + leaderboard.png.
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage{aaai25}  % DO NOT CHANGE THIS
+\usepackage{times}  % DO NOT CHANGE THIS
+\usepackage{helvet}  % DO NOT CHANGE THIS
+\usepackage{courier}  % DO NOT CHANGE THIS
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+\setlength{\pdfpagewidth}{8.5in}  % DO NOT CHANGE THIS
+\setlength{\pdfpageheight}{11in}  % DO NOT CHANGE THIS
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\pdfinfo{
+/TemplateVersion (2025.1)
+}
+
+\setcounter{secnumdepth}{2}
+\graphicspath{{figures/}{./}}
+
+\newcommand{\todo}[1]{\textbf{[TODO: #1]}}
+\definecolor{accent}{HTML}{7A2E2E}
+\definecolor{tilefg}{HTML}{8A4A00}
+\definecolor{tilebg}{HTML}{FBF0DA}
+% Flag that the tile part of a layout section is still to be done.
+\newcommand{\tilenote}[1]{%
+  \par\smallskip\noindent
+  \fcolorbox{tilefg}{tilebg}{%
+    \parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}{%
+      \footnotesize\itshape\color{tilefg}\textbf{TILE --- TO BE COMPLETED:} #1}}%
+  \par\smallskip}
+
+% ---- architecture-diagram style ----
+\tikzset{
+  layerbox/.style={draw=black!55, rounded corners=2pt, align=center, font=\scriptsize,
+                   text width=0.80\columnwidth, inner sep=3pt, fill=black!4},
+  emphbox/.style={layerbox, draw=accent, line width=0.8pt, fill=accent!7},
+  flowarr/.style={-{Stealth[length=4pt]}, black!55}
+}
+
+\title{Ranking TPU Compiler Configurations with Graph Neural Networks\\under a Limited Compute Budget}
+\author{
+    Phan The Manh,
+    Pham Gia Phuc,
+    Nguyen Van Thang,
+    Chu Gia Han,
+    Luu Nguyen Ngoc Anh
+}
+\affiliations{
+    College of Computing and Data Science, Nanyang Technological University, Singapore\\
+    \{manh003, giaphuc001, vanthang001, giahan001, n2602166e\}@e.ntu.edu.sg
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Choosing a good memory layout for every operation of a machine-learning model is an important compiler decision on Tensor Processing Units (TPUs). We study the layout part of the TpuGraphs benchmark, where a model must rank thousands of candidate configurations of a computational graph by their measured runtime. We re-implement TGraph, a graph neural network with configuration cross-attention, and train it under a tight budget: one 32\,GB GPU per job, a six-hour job limit, and 48\,GB of host memory, while one collection alone holds 174\,GB of configurations in single precision. Lossless 8-bit storage, duplicate removal, a fixed sample of 10{,}000 configurations per graph, one-hop pruning and checkpointing reduce the data to about 9\,GB of RAM and a full five-fold cross-validation to under three hours per collection. Under a strict cross-validation that never splits a model family, our model reaches Kendall's $\tau$ of 0.911, 0.558, 0.429 and 0.394 on the four layout collections. Through an ablation we show that cross-configuration attention, the categorical encoding and instance normalisation each add about 0.04 in $\tau$. Our final submission scores 0.69644 on the public leaderboard (0.71890 private), which would place it at rank 18 of 617 teams (top 2.9\%). The tile collection is scored by a separate model whose write-up is still to be added.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction}
+\subsection{Competition and Challenges}
+We chose the Kaggle competition \emph{Google -- Fast or Slow? Predict AI Model Runtime}, built on the TpuGraphs dataset \citep{phothilimthana2023tpugraphs,kaggle2023fastorslow}. Machine-learning compilers such as XLA must decide, for every tensor operation, how its data is laid out in memory and how it is split into tiles. These choices can change runtime substantially, and the number of combinations grows exponentially, so a learned model that predicts which configurations are fast is valuable \citep{kaufman2021learned}. Each example is the computational graph of a real model with many configurations and their measured runtimes, and the task is to rank them fastest to slowest. The competition has five collections: four \emph{layout} collections, scored by Kendall's $\tau$ \citep{kendall1938new}, and one \emph{tile} collection, scored by how close the best of the five top-ranked configurations is to the true best. The main challenges are:
+\begin{itemize}
+    \item \textbf{Scale.} Graphs have up to tens of thousands of nodes and up to tens of thousands of configurations; one collection alone holds 174\,GB in single precision.
+    \item \textbf{Unseen programs.} Test graphs come from models not seen in training, and related graphs must not leak between training and validation.
+    \item \textbf{Near-ties.} In the ``default'' collections many configurations have almost the same runtime, so the order is hard to learn.
+    \item \textbf{Limited compute.} One 32\,GB GPU per job, a six-hour limit and, in practice, one running GPU job per account.
+\end{itemize}
+
+\subsection{What We Did}
+We re-implemented TGraph \citep{khizbullin2025tgraph}, the winning solution, from its paper and trained it on all four layout collections within our compute budget; a separate model handles the tile collection. Beyond reproducing the published model, our contributions are:
+\begin{itemize}
+    \item \textbf{Memory and time engineering} that fits a 174\,GB collection into 9\,GB of RAM and a five-fold cross-validation into one six-hour GPU job, with the quality cost of each technique.
+    \item \textbf{A strict evaluation protocol}: five-fold cross-validation grouped by model family with paired per-graph comparisons, which avoids leakage between related graphs.
+    \item \textbf{A clearly attributed baseline} derived from the TpuGraphs GraphSAGE design, with a width and depth study, so the comparison isolates TGraph's encoding and architecture.
+    \item \textbf{An ablation study} showing cross-configuration attention, the categorical encoding and instance normalisation each contribute about 0.04 in $\tau$, and that test-time augmentation interacts with these.
+    \item \textbf{A pruning-depth study} on how far the one-hop neighbourhood can be extended, and what it costs.
+\end{itemize}
+
+\subsection{Roles and Contributions}
+Table~\ref{tab:roles} lists each member's contribution. Two roles are still to be confirmed.
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+Member & Contribution \\
+\midrule
+Phan The Manh & TGraph re-implementation (data pipeline, model, training, cluster jobs); NLP layout models; baseline; report \\
+Pham Gia Phuc & \todo{confirm role} \\
+Nguyen Van Thang & Baseline width and depth study; ablations A1 and A2 \\
+Chu Gia Han & Baseline learning-rate study \\
+Luu Nguyen Ngoc Anh & \todo{confirm role} \\
+\bottomrule
+\end{tabular}
+\caption{Roles and contributions of the group members.}
+\label{tab:roles}
+\end{table}
+
+\subsection{Leaderboard Result}
+Our final submission combines the four layout models with the tile model (Section~\ref{sec:tile}). It scores 0.69644 on the public leaderboard and 0.71890 on the private leaderboard, which would place it at position 18 of 617 teams on the public leaderboard, a relative ranking in the top 2.9\%. The competition is closed, so this is a late submission (the position our score would have taken).
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{leaderboard.png}
+\caption{Our final submission on the public leaderboard (public 0.69644, private 0.71890).}
+\label{fig:leaderboard}
+\end{figure}
+
+% =====================================================================
+\section{Related Work and Existing Solutions}
+\paragraph{Learned performance models.} \citet{kaufman2021learned} introduced a learned cost model for TPU programs that embeds each operation's opcode, concatenates shape and layout features, and applies GraphSAGE \citep{hamilton2017inductive}. TpuGraphs \citep{phothilimthana2023tpugraphs} released a large dataset with a baseline of the same design: raw configuration features on configurable nodes, a residual GraphSAGE network, and a ranking loss. Large graphs are handled with Graph Segment Training \citep{cao2023gst}.
+
+\paragraph{TGraph.} \citet{khizbullin2025tgraph} prune each graph to configurable nodes and direct neighbours, encode layouts and configuration values with one shared categorical embedding, normalise each block with instance normalisation \citep{ulyanov2016instance}, add squeeze-and-excitation channel attention \citep{hu2018squeeze}, and introduce cross-configuration attention, which lets the model compare the configurations of a batch with each other.
+
+\paragraph{Other approaches.} Other top entries used GraphSAGE with a ListMLE loss, graph transformers, separate forward/reversed-edge branches, multi-hop subgraphs with GraphNorm \citep{cai2021graphnorm}, and feature-engineered MLPs without message passing.
+
+% =====================================================================
+\section{Methodology}
+\subsection{Problem and Data}
+\paragraph{Task.} Each layout example is a computational graph with $N$ nodes and $E$ edges and a set of $C$ configurations. Every node has 140 numeric features (tensor shapes, element types, strides, padding, current layout) and an opcode. A configuration assigns 18 integer values in $\{-1,\dots,5\}$ to every configurable node. Each configuration has a measured runtime; the model must rank the configurations by predicted runtime.
+\paragraph{Metric.} For scores $s$ and runtimes $t$ we compute Kendall's $\tau$ \citep{kendall1938new} between them; the model score is the mean $\tau$ over graphs. A $\tau$ of 0.91 means about 95\% of configuration pairs are ordered correctly.
+\paragraph{Collections.} Four layout collections (Table~\ref{tab:data}). NLP collections hold language models; XLA collections hold vision and other models. ``Random'' collections sample layouts uniformly, while ``default'' collections stay near the compiler default, producing near-ties that make ranking harder.
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Collection & Train & Valid & Test \\
+\midrule
+layout:nlp:random   & 207 & 20 & 17 \\
+layout:nlp:default  & 198 & 20 & 17 \\
+layout:xla:random   & 69  & 7  & 8  \\
+layout:xla:default  & 61  & 7  & 8  \\
+\bottomrule
+\end{tabular}
+\caption{Number of graphs per layout collection.}
+\label{tab:data}
+\end{table}
+\tilenote{the tile:xla collection and its graph counts are not listed here; add them with the tile model.}
+
+\subsection{Why a Graph Neural Network, and Why TGraph}
+Runtime does not depend on each operation in isolation: when a producer and its consumer use different layouts, the compiler inserts copies or transposes, so the cost of a layout depends on the layouts of neighbouring operations. Models without message passing cannot represent these interactions directly. A graph neural network can, and an inductive one such as GraphSAGE applies to graphs of any size and to unseen programs. Among GraphSAGE-based designs we chose TGraph because it addresses the specific difficulties of the task: categorical layout values (shared embedding), graphs of very different size and scale (instance normalisation), and the relative nature of ranking (cross-configuration attention). It is also small (2 layers of 256 channels), which suits our budget.
+
+\subsection{Preprocessing}
+\paragraph{Duplicate configurations.} Identical configurations measured more than once are merged, keeping the smallest runtime, so no contradictory pairs remain.
+\paragraph{Graph pruning.} Following TGraph, each graph is reduced to the configurable nodes and their one-hop neighbours, which lets large graphs fit in GPU memory; configuration data is never removed.
+\paragraph{Node features.} The 134 numeric node features are standardised with training statistics and constant features are dropped; raw magnitudes range to tensor sizes above $10^5$, so unscaled inputs are unstable. The opcode ($\approx$120 values) maps to a learned 16-dimensional embedding, and a binary flag marks configurable nodes.
+\paragraph{Categorical layout encoding.} Layout values are dimension indices, not quantities. The six layout values of each node and the 18 configuration values of each configurable node map through one shared embedding table with seven entries of four channels; unused slots map to the padding value $-1$, identified as the slots beyond the tensor's rank.
+
+\subsection{Model}
+Let $K$ be the number of configurations scored together. The input is a tensor $N\times K\times d$: configuration-independent node features, repeated $K$ times, joined with each configuration's encoded values (zeros for non-configurable nodes). A two-layer MLP maps it to 256 channels; two residual blocks follow, each computing
+\begin{align}
+z &= \mathrm{InstanceNorm}(h),\\
+s_v &= \frac{f_2\big([\,z_v;\ \textstyle\sum_{u\in\mathcal{N}(v)} f_1(z_u)\,]\big)}{\big\|f_2\big([\,z_v;\ \textstyle\sum_{u\in\mathcal{N}(v)} f_1(z_u)\,]\big)\big\|_2},\\
+\eta &= s \odot \mathrm{SE}(s),\\
+c &= \eta \odot \operatorname{softmax}_K(\eta / T),\\
+h &\leftarrow h + \mathrm{GELU}\big(W\,[\eta;\ c]\big).
+\end{align}
+Normalisation is over the graph's nodes, $\mathcal{N}(v)$ holds in- and out-neighbours, $\mathrm{SE}$ is a squeeze-and-excitation gate with an eight-fold bottleneck, and the cross-configuration softmax runs over the $K$ configurations with a learnable temperature $T$, so a configuration's score depends on the others in its batch. Figure~\ref{fig:arch-final} shows the full architecture.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=4.5mm]
+\node[layerbox](in){Input\\ node features $+$ config encoding\\ ($N\times K\times d$)};
+\node[layerbox, below=of in](mlp){Two-layer MLP $\to$ 256 channels};
+\node[emphbox, below=of mlp](blk){\textbf{Residual block ($\times 2$)}\\ InstanceNorm\\ GraphSAGE: sum-agg $+$ $L_2$ norm\\ SE channel attention\\ Cross-config attention (softmax $/\,K$)\\ GELU $+$ residual add};
+\node[layerbox, below=of blk](pool){Mean pool over nodes};
+\node[layerbox, below=of pool](out){Linear $\to$ score per configuration};
+\draw[flowarr](in)--(mlp);
+\draw[flowarr](mlp)--(blk);
+\draw[flowarr](blk)--(pool);
+\draw[flowarr](pool)--(out);
+\end{tikzpicture}
+\caption{Final-model architecture (TGraph-based), layer by layer.}
+\label{fig:arch-final}
+\end{figure}
+
+\paragraph{Motivation of each component.} Sum aggregation keeps the number of neighbours, which matters for cost; $L_2$ normalisation keeps magnitudes stable across degrees; instance normalisation removes graph-level scale shifts; channel (SE) attention reweights feature channels; and cross-configuration attention lets the model compare configurations directly, since most differ in only a few nodes and ranking is relative.
+
+\subsection{Baseline}
+Our baseline is the TpuGraphs reference model \citep{phothilimthana2023tpugraphs}: an opcode embedding concatenated with node features, layout and configuration values as raw numbers, a residual GraphSAGE network, mean pooling, a linear output and a ranking loss; each configuration is scored independently. It is trained in exactly the same pipeline as the final model, and both use 2 layers of 256 channels, so differences measure TGraph's encoding and architecture rather than model size. Figure~\ref{fig:arch-base} shows it.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=4.5mm]
+\node[layerbox](in){Input\\ node features $+$ raw layout/config values\\ (zeros for non-configurable nodes)};
+\node[layerbox, below=of in](mlp){Two-layer MLP $\to$ 256 channels};
+\node[emphbox, below=of mlp](blk){\textbf{Residual GraphSAGE block ($\times 2$)}\\ mean aggregation\\ GELU $+$ residual add\\ (no normalisation, no attention)};
+\node[layerbox, below=of blk](pool){Mean pool over nodes};
+\node[layerbox, below=of pool](out){Linear $\to$ score per configuration\\ (scored independently)};
+\draw[flowarr](in)--(mlp);
+\draw[flowarr](mlp)--(blk);
+\draw[flowarr](blk)--(pool);
+\draw[flowarr](pool)--(out);
+\end{tikzpicture}
+\caption{Baseline architecture; the two residual blocks carry no normalisation or attention, which is what the ablation removes from the final model.}
+\label{fig:arch-base}
+\end{figure}
+
+\subsection{Training and Inference}
+Both models use a pairwise hinge loss with margin 1 over configuration pairs whose runtimes differ. Each step uses one graph and 64 configurations (128 for random collections), resampled every epoch. We use AdamW \citep{loshchilov2019decoupled} (lr $10^{-3}$, weight decay $10^{-5}$ on non-bias weights), warm up over the first 5\% of steps, clip gradients at 1.0, and decay the learning rate with a cosine schedule to 5\% of its peak. The best-validation-$\tau$ checkpoint is kept. At test time, configurations are scored in fixed-size shuffled chunks averaged over ten shuffles, and the z-scored predictions of the best four fold models are averaged.
+
+\subsection{Fitting the Data to the Hardware}
+Our hardware was one NVIDIA V100 (32\,GB) per job, 48\,GB host memory, a six-hour limit and one running GPU job per account. Configurations of layout:nlp:random alone occupy 43.5\,GB as 8-bit integers and $\approx$174\,GB as 32-bit floats. Table~\ref{tab:engineering} lists the techniques and their cost.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{p{4.2cm}p{5.6cm}p{6.0cm}}
+\toprule
+Technique & Saving & Effect on quality \\
+\midrule
+8-bit configuration storage & $4\times$ less memory (174 $\to$ 43.5\,GB on nlp:random) & none (lossless; values are integers) \\
+Duplicate removal & fewer rows & removes contradictory labels \\
+10{,}000 configurations per graph & 43.5 $\to$ $\approx$9\,GB of RAM & small: at 50--100 epochs a graph is sampled only 3{,}200--6{,}400 times \\
+Streamed, chunked, in-RAM reading & no disk access during training & none \\
+One-hop pruning & largest nlp:default graph 2{,}850 nodes instead of $\approx$20{,}000 & studied in Section~\ref{sec:prune} \\
+Gradient checkpointing \citep{chen2016training} & lower GPU memory & none (identical computation) \\
+Adaptive configurations per step & avoids GPU out-of-memory on the largest graphs & none observed \\
+Checkpoint and automatic resubmission & any training length fits the job limit & none \\
+50--150 training epochs & $5$--$20\times$ less compute than TGraph & likely part of the gap to TGraph \\
+\bottomrule
+\end{tabular}
+\caption{Techniques used to fit training into the hardware budget.}
+\label{tab:engineering}
+\end{table*}
+
+The full model on layout:nlp:default trains at about 12\,s per epoch ($\approx$4\,GB at the largest graph) and the baseline at $\approx$5\,s per epoch and 2.1\,GB; a five-fold cross-validation at 100 epochs takes under three hours in one job.
+
+\subsection{Tile Collection}
+\label{sec:tile}
+\tilenote{method of the tile:xla model (features, model, loss, training) and its validation score are to be written by the member responsible; this section is a placeholder.}
+
+\subsection{Use of Existing Work}
+All code was written by our group. We followed the descriptions in the TGraph \citep{khizbullin2025tgraph} and TpuGraphs \citep{phothilimthana2023tpugraphs} papers; components taken from them are attributed in Table~\ref{tab:models} and in the text. We did not copy code from competition participants or public notebooks. \todo{confirm for the tile model}
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.9cm}}
+\toprule
+Component & TpuGraphs baseline & Our baseline & Final model (TGraph-based) \\
+\midrule
+Large graphs & graph segment training & one-hop pruning \textit{(TGraph)} & one-hop pruning \textit{(TGraph)} \\
+Duplicate configurations & kept & removed \textit{(ours)} & removed \textit{(ours)} \\
+Configurations per graph & all & 10{,}000 sample \textit{(ours)} & 10{,}000 sample \textit{(ours)} \\
+Numeric node features & not specified & standardised \textit{(TGraph)} & standardised \textit{(TGraph)} \\
+Opcode & embedding (64 or 128) & embedding (16) & embedding (16) \\
+Layout and configuration values & raw numbers & raw numbers & shared categorical embedding, padding $-1$ \textit{(TGraph)}; configurable-node flag \textit{(ours)} \\
+Input layer & not specified & two-layer MLP \textit{(TGraph)} & two-layer MLP \textit{(TGraph)} \\
+Graph layer & residual GraphSAGE & residual GraphSAGE, mean aggregation \textit{(ours)} & GraphSAGE with sum aggregation and $L_2$ normalisation \textit{(TGraph)} \\
+Normalisation & none & none & instance normalisation \textit{(TGraph)} \\
+Attention & none & none & channel (SE) and cross-configuration attention \textit{(TGraph)} \\
+Size & 3 layers, 100--200 channels & 2 layers, 256 channels & 2 layers, 256 channels \textit{(TGraph)} \\
+Loss & ranking loss (MSE and ListMLE searched) & pairwise hinge \textit{(TGraph)} & pairwise hinge \textit{(TGraph)} \\
+Optimiser & Adam, learning rate $10^{-3}$ & AdamW; warm-up and clipping \textit{(TGraph)}; cosine decay \textit{(ours)} & AdamW; warm-up and clipping \textit{(TGraph)}; cosine decay \textit{(ours)} \\
+Inference & single model & 4-fold ensemble & 4-fold ensemble with 10-shuffle test-time augmentation \textit{(TGraph)} \\
+\bottomrule
+\end{tabular}
+\caption{The TpuGraphs reference model, our baseline and our final model. \textit{(TGraph)} marks components taken from TGraph and \textit{(ours)} our own choices; unmarked entries in the baseline follow TpuGraphs.}
+\label{tab:models}
+\end{table*}
+
+% =====================================================================
+\section{Experimental Results and Discussion}
+\subsection{Experimental Setup}
+\paragraph{Cross-validation.} For each collection we merge the official training and validation graphs into five folds grouped by model family, so variants of the same model never appear in both train and validation. We report the mean $\tau$ over all held-out graphs (218 for nlp:default).
+\paragraph{Two development phases.} By design the protocol differs between phases. The baseline phase used a shorter length --- 50 epochs; its end-to-end comparison on nlp:default completed three folds, while the component studies below (width/depth, pruning) use the full five folds. The improvement phase added the TGraph components and ran the final evaluation with five folds and the full length (100 epochs NLP, 150 XLA). We state the protocol with every result.
+\paragraph{Evaluation rows.} During training we validate on 1{,}000 configurations per graph along the sorted runtimes; final scores use 3{,}000 configurations and ten shuffles, fixed in a manifest shared by all runs.
+\paragraph{Comparisons.} Models are compared on the same held-out graphs: the mean $\tau$ over folds, and the mean paired difference in $\tau$ between two models on the same folds.
+\paragraph{Hardware and software.} PyTorch 2.14 with CUDA 12.6 on NVIDIA V100 32\,GB GPUs.
+
+\subsection{Main Results}
+\label{sec:main}
+Table~\ref{tab:main} shows our cross-validation scores next to the published TGraph and TpuGraphs numbers. Ours are lower than TGraph's, most clearly on XLA, explained by stricter family-grouped folds, 5--20$\times$ fewer epochs, and the 10{,}000-configuration cap. On xla:random the model overfits; on xla:default it is still improving at the last epoch.
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+Collection & Ours (5-fold CV) & TGraph$^\dagger$ & TpuGraphs$^\dagger$ \\
+\midrule
+nlp:random  & 0.911 & 0.971 & 0.58 \\
+nlp:default & 0.558 & 0.563 & 0.30 \\
+xla:random  & 0.429 & 0.684 & 0.19 \\
+xla:default & 0.394 & 0.479 & 0.12 \\
+\bottomrule
+\end{tabular}
+\caption{Kendall's $\tau$ per layout collection. Ours: mean over five folds. $^\dagger$TGraph and TpuGraphs are published scores under their own protocols and a different split --- reference only, not directly comparable.}
+\label{tab:main}
+\end{table}
+
+On nlp:default the baseline phase reaches $\tau = 0.473$ (three folds, 50 epochs) and the improvement phase 0.558 (five folds, 100 epochs); the advantage is consistent across folds (full: 0.552, 0.555, 0.571, 0.553, 0.560; baseline: 0.483, 0.470, 0.463). This end-to-end gain combines the TGraph components with the longer second-phase training; the ablation isolates each component at a fixed length.
+
+\paragraph{Kaggle submission.} The combined submission (all five collections, tile included) scores 0.69644 public and 0.71890 private, which would place it at rank 18 of 617 teams (top 2.9\%); the competition is closed, so this is a late submission.
+
+\subsection{Baseline Width and Depth Study}
+\label{sec:tuning}
+Varying width and depth on nlp:default around the used setting (width 256, depth 2, lr $10^{-3}$), each with five folds and 50 epochs. A wider (512) or deeper (3--4) network each raise $\tau$ by 0.008--0.012 at up to $3\times$ the time and $2\times$ the memory. We keep 256/2 to match the final model's capacity, so the comparison measures the TGraph components, not size. We also swept the learning rate and kept $10^{-3}$ as the best stable choice.
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lcccc}
+\toprule
+Setting & $\tau$ & $\Delta\tau$ & s/epoch & GPU \\
+\midrule
+\multicolumn{5}{l}{\emph{Width} (depth 2, lr $10^{-3}$)} \\
+64         & 0.456 & $-0.018$ & 1.6  & 0.6\,GB \\
+128        & 0.467 & $-0.007$ & 2.3  & 1.1\,GB \\
+256 (used) & 0.473 & --       & 4.6  & 2.1\,GB \\
+512        & 0.485 & $+0.012$ & 12.0 & 4.2\,GB \\
+\midrule
+\multicolumn{5}{l}{\emph{Depth} (width 256, lr $10^{-3}$)} \\
+2 (used) & 0.473 & --       & 4.6 & 2.1\,GB \\
+3        & 0.481 & $+0.008$ & 6.4 & 2.3\,GB \\
+4        & 0.485 & $+0.012$ & 8.1 & 2.5\,GB \\
+\bottomrule
+\end{tabular}
+\caption{Baseline width and depth study on nlp:default (five folds, 50 epochs). $\Delta\tau$ is relative to the used setting; GPU is peak memory.}
+\label{tab:hp}
+\end{table}
+
+\subsection{Ablation Study}
+\label{sec:ablation}
+We remove one TGraph component at a time from the final model on nlp:default, keeping code, data, folds, rows, seed and 50 epochs fixed. A1 no cross-configuration attention (output replaced by zeros); A2 no channel attention (SE gate removed); A3 numeric encoding (values scaled and linearly projected instead of embedded); A4 no instance normalisation.
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Model & $\tau$ & $\Delta\tau$ \\
+\midrule
+Final model & 0.533 & -- \\
+A1: no cross-attention & 0.490 & $-0.043$ \\
+A2: no SE attention & 0.524 & $-0.009$ \\
+A3: numeric encoding & 0.491 & $-0.042$ \\
+A4: no instance norm & 0.492 & $-0.041$ \\
+\bottomrule
+\end{tabular}
+\caption{Ablation on nlp:default: validation $\tau$ after 50 epochs (mean over 218 held-out graphs).}
+\label{tab:ablation}
+\end{table}
+
+Every component contributes. Cross-configuration attention, the categorical encoding and instance normalisation each cost $\approx$0.04 $\tau$; channel attention only 0.009, in line with TGraph. All ablation comparisons are at 50 epochs, so the final-model value here (0.533) sits below the 100-epoch main result (0.558, Section~\ref{sec:main}) and the two are not directly comparable. Without cross-configuration attention the model is close to the baseline (0.490 vs 0.473), so it alone accounts for most of the advantage. Figure~\ref{fig:ablation} shows per-fold changes.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_ablation.png}
+\caption{Change in validation $\tau$ when one component is removed, per fold (epoch 50). Bars: mean over folds.}
+\label{fig:ablation}
+\end{figure}
+
+\paragraph{Interaction with test-time augmentation.} In the final evaluation (3{,}000 configurations, ten shuffles), A3 and A4 gain 0.03--0.04 over Table~\ref{tab:ablation}, A2 $\approx$0.02 and A1 nothing. Without categorical encoding or instance normalisation the scores depend more on which configurations share a batch, and averaging over shuffles repairs part of this.
+
+\subsection{Pruning Depth}
+\label{sec:prune}
+Varying pruning depth 1--5 hops on nlp:default (baseline, five folds, 50 epochs). One hop is the most accurate and cheapest; deeper hops grow the largest graph from 2{,}850 to $\approx$20{,}000 nodes and cost $\approx$5$\times$ the time and 7$\times$ the memory for no $\tau$ gain.
+\begin{table}[t]
+\centering\small
+\begin{tabular}{ccccc}
+\toprule
+Hops & $\tau$ & s/epoch & GPU & Largest graph \\
+\midrule
+1 & 0.473 & 5  & 2.1\,GB  & 2{,}850 \\
+2 & 0.467 & 8  & 3.8\,GB  & 5{,}104 \\
+3 & 0.462 & 14 & 7.0\,GB  & 9{,}456 \\
+4 & 0.455 & 21 & 11.2\,GB & 15{,}127 \\
+5 & 0.467 & 27 & 14.6\,GB & 19{,}668 \\
+\bottomrule
+\end{tabular}
+\caption{Pruning depth on nlp:default (baseline, five folds, 50 epochs); GPU is peak memory.}
+\label{tab:prune}
+\end{table}
+
+\subsection{Discussion and Limitations}
+\paragraph{Deviations from TGraph.} Much shorter training, the configuration cap, no dropout, a cross-attention temperature initialised at 1.0 instead of 0.5, an added configurable-node flag, and our own choices where the paper is unspecific.
+\paragraph{List-size dependence.} Because cross-configuration attention compares configurations in a batch, scores depend on which share a forward pass; training and evaluation use the same list size, and averaging over shuffles improves the final scores.
+\paragraph{Evaluation.} Our scores are not directly comparable with published numbers (different splits). Absolute scores inherit the cap and shorter training, though these affect all our models equally.
+
+% =====================================================================
+\section{Conclusion}
+We re-implemented TGraph for TPU layout ranking within a modest compute budget, reducing a 174\,GB collection to 9\,GB of RAM and a five-fold cross-validation to one GPU job. The model reaches $\tau$ between 0.39 and 0.91 and clearly outperforms a GraphSAGE baseline in the same pipeline. Enlarging the baseline gains only 0.008--0.012 $\tau$ at several times the cost, so 256/2 is a good trade-off; the ablation attributes most of the gain to cross-configuration attention, the categorical encoding and instance normalisation ($\approx$0.04 $\tau$ each) while channel attention matters little; and one-hop pruning is both the most accurate and the cheapest. The tile part of the study remains to be completed and merged.
+
+\bibliography{report_sc4000}
+
+\end{document}
