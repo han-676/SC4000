@@ -1,6 +1,6 @@
 %File: report_sc4000_full.tex  (AAAI 2025 template)
-%Full version matching report_sc4000_full.pdf. Compile in Overleaf (AAAI 2025) with
-%aaai25.sty, aaai25.bst, report_sc4000.bib, and images fig_ablation.png + leaderboard.png.
+%Editable source; regenerate the PDF after changes. Compile with pdfLaTeX in Overleaf
+%using aaai25.sty, aaai25.bst, report_sc4000.bib and the figures/ directory.
 \documentclass[letterpaper]{article} % DO NOT CHANGE THIS
 \usepackage{aaai25}  % DO NOT CHANGE THIS
 \usepackage{times}  % DO NOT CHANGE THIS
@@ -66,7 +66,7 @@
 \maketitle
 
 \begin{abstract}
-Choosing a good memory layout for every operation of a machine-learning model is an important compiler decision on Tensor Processing Units (TPUs). We study the layout part of the TpuGraphs benchmark, where a model must rank thousands of candidate configurations of a computational graph by their measured runtime. We re-implement TGraph, a graph neural network with configuration cross-attention, and train it under a tight budget: one 32\,GB GPU per job, a six-hour job limit, and 48\,GB of host memory, while one collection alone holds 174\,GB of configurations in single precision. Lossless 8-bit storage, duplicate removal, a fixed sample of 10{,}000 configurations per graph, one-hop pruning and checkpointing reduce the data to about 9\,GB of RAM and a full five-fold cross-validation to under three hours per collection. Under a strict cross-validation that never splits a model family, our model reaches Kendall's $\tau$ of 0.911, 0.558, 0.429 and 0.394 on the four layout collections. Through an ablation we show that cross-configuration attention, the categorical encoding and instance normalisation each add about 0.04 in $\tau$. Our final submission scores 0.69644 on the public leaderboard (0.71890 private), which would place it at rank 18 of 617 teams (top 2.9\%). The tile collection is scored by a separate early-join GraphSAGE model, which reaches a validation top-5 score of 0.9925 with a seed ensemble, twin lookup and a default-configuration fallback; its ablation shows that node features matter most.
+Choosing a good memory layout for every operation of a machine-learning model is an important compiler decision on Tensor Processing Units (TPUs). We study the layout part of the TpuGraphs benchmark, where a model must rank thousands of candidate configurations of a computational graph by their measured runtime. We re-implement TGraph, a graph neural network with configuration cross-attention, and train it under a tight budget: one 32\,GB GPU per job, a six-hour job limit, and 48\,GB of host memory, while one collection alone holds 174\,GB of configurations in single precision. Lossless 8-bit storage, duplicate removal, a fixed sample of 10{,}000 configurations per graph, one-hop pruning and checkpointing reduce the data to about 9\,GB of RAM and a full five-fold cross-validation to under three hours per collection. Under a strict cross-validation that never splits a model family, our model reaches Kendall's $\tau$ of 0.911, 0.558, 0.429 and 0.394 on the four layout collections. In a single-seed ablation, removing cross-configuration attention lowers $\tau$ by 0.048, replacing categorical embeddings with numeric encoding lowers it by 0.017, and removing instance normalisation lowers it by 0.005. A historical team submission scores 0.69644 on the public leaderboard (0.71890 private), which would place it at rank 18 of 617 teams (top 2.9\%). The tile collection is scored by a separate early-join GraphSAGE model, whose reconstructed pipeline reaches a validation top-5 score of 0.9925 with a seed ensemble, twin lookup and a default-configuration fallback; removing node features gives its largest observed ablation decrease.
 \end{abstract}
 
 % =====================================================================
@@ -85,13 +85,13 @@ We re-implemented TGraph \citep{khizbullin2025tgraph}, a prize-winning solution,
 \begin{itemize}
     \item \textbf{Memory and time engineering} that fits a 174\,GB collection into 9\,GB of RAM and a five-fold cross-validation into one six-hour GPU job, with the quality cost of each technique.
     \item \textbf{A strict evaluation protocol}: five-fold cross-validation grouped by model family with paired per-graph comparisons, which avoids leakage between related graphs.
-    \item \textbf{A clearly attributed baseline} derived from the TpuGraphs GraphSAGE design, with a width and depth study, so the comparison isolates TGraph's encoding and architecture.
-    \item \textbf{An ablation study} showing cross-configuration attention, the categorical encoding and instance normalisation each contribute about 0.04 in $\tau$, and that test-time augmentation interacts with these.
+    \item \textbf{A clearly attributed baseline} derived from the TpuGraphs GraphSAGE design, with separate learning-rate, width and depth studies and explicit training budgets for comparison with TGraph.
+    \item \textbf{An ablation study} in which removing cross-configuration attention produces the largest observed decrease in $\tau$ (0.048), followed by numeric encoding (0.017) and removing instance normalisation (0.005), at one training seed.
     \item \textbf{A pruning-depth study} on how far the one-hop neighbourhood can be extended, and what it costs.
 \end{itemize}
 
 \subsection{Roles and Contributions}
-Table~\ref{tab:roles} lists each member's contribution. Two roles are still to be confirmed.
+Table~\ref{tab:roles} lists each member's contribution. A-series IDs refer to the layout ablation study.
 \begin{table}[t]
 \centering\small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
@@ -99,10 +99,10 @@ Table~\ref{tab:roles} lists each member's contribution. Two roles are still to b
 Member & Contribution \\
 \midrule
 Phan The Manh & TGraph re-implementation (data pipeline, model, training, cluster jobs); NLP layout models; baseline; report \\
-Pham Gia Phuc & Tile model (design, training, inference); tile ablation study and analysis; tile report section \\
-Nguyen Van Thang & Baseline width and depth study; ablations A1 and A2 \\
-Chu Gia Han & Baseline learning-rate study \\
-Luu Nguyen Ngoc Anh & \todo{confirm role} \\
+Pham Gia Phuc & Tile model (design, training, inference); tile ablation study and analysis; layout ablations A5 (no instance normalisation) and A6 (no padding fix); tile report section \\
+Nguyen Van Thang & Baseline width and depth study; layout ablations A1 (no cross-configuration attention) and A2 (no SE channel attention); report \\
+Chu Gia Han & Baseline learning-rate study; A0 (full-model reference for the layout ablation study) \\
+Luu Nguyen Ngoc Anh & Layout ablation A4 (numeric encoding instead of categorical embeddings); report; presentation slides \\
 \bottomrule
 \end{tabular}
 \caption{Roles and contributions of the group members.}
@@ -190,7 +190,7 @@ Normalisation is over the graph's nodes, $\mathcal{N}(v)$ holds in- and out-neig
 \paragraph{Motivation of each component.} Sum aggregation keeps the number of neighbours, which matters for cost; $L_2$ normalisation keeps magnitudes stable across degrees; instance normalisation removes graph-level scale shifts; channel (SE) attention reweights feature channels; and cross-configuration attention lets the model compare configurations directly, since most differ in only a few nodes and ranking is relative.
 
 \subsection{Baseline}
-Our baseline is the TpuGraphs reference model \citep{phothilimthana2023tpugraphs}: an opcode embedding concatenated with node features, layout and configuration values as raw numbers, a residual GraphSAGE network, mean pooling, a linear output and a ranking loss; each configuration is scored independently. It is trained in exactly the same pipeline as the final model, and both use 2 layers of 256 channels, so differences measure TGraph's encoding and architecture rather than model size. Figure~\ref{fig:arch-base} shows it.
+Our baseline follows the TpuGraphs reference design \citep{phothilimthana2023tpugraphs}: an opcode embedding concatenated with node features, layout and configuration values as raw numbers, a residual GraphSAGE network, mean pooling, a linear output and a ranking loss; each configuration is scored independently. Our implementation shares data-processing choices and family-grouped cross-validation with the TGraph-based model. Both reference architectures use 2 layers of 256 channels, but they are not parameter-matched: the published nlp:default baseline reference has 348{,}673 parameters, versus 795{,}999 for the full ablation reference A0. Their end-to-end score difference therefore combines encoding, architecture, capacity and training-budget differences. The leave-one-out study instead estimates the effect of each specified removal or replacement relative to A0; these changes can also alter effective capacity. Figure~\ref{fig:arch-base} shows the baseline.
 
 \begin{figure}[t]
 \centering
@@ -205,12 +205,12 @@ Our baseline is the TpuGraphs reference model \citep{phothilimthana2023tpugraphs
 \draw[flowarr](blk)--(pool);
 \draw[flowarr](pool)--(out);
 \end{tikzpicture}
-\caption{Baseline architecture; the two residual blocks carry no normalisation or attention, which is what the ablation removes from the final model.}
+\caption{Baseline architecture: two residual GraphSAGE blocks with mean aggregation and no normalisation or attention. The component ablations start from the full TGraph-based model, rather than this baseline.}
 \label{fig:arch-base}
 \end{figure}
 
 \subsection{Training and Inference}
-Both models use a pairwise hinge loss with margin 1 over configuration pairs whose runtimes differ. Each step uses one graph and 64 configurations (128 for random collections), resampled every epoch. We use AdamW \citep{loshchilov2019decoupled} (lr $10^{-3}$, weight decay $10^{-5}$ on non-bias weights), warm up over the first 5\% of steps, clip gradients at 1.0, and decay the learning rate with a cosine schedule to 5\% of its peak. The best-validation-$\tau$ checkpoint is kept. At test time, configurations are scored in fixed-size shuffled chunks averaged over ten shuffles, and the z-scored predictions of the best four fold models are averaged.
+Both models use a pairwise hinge loss with margin 1 over configuration pairs whose runtimes differ. Each step uses one graph and 64 configurations (128 for the main random-collection runs), resampled every epoch. We use AdamW \citep{loshchilov2019decoupled} (reference lr $10^{-3}$, weight decay $10^{-5}$ on non-bias weights), warm up over the first 5\% of steps, clip gradients at 1.0, and decay the learning rate with a cosine schedule to 5\% of its peak. The best-validation-$\tau$ checkpoint is kept. The published baseline sweeps train for 50 epochs; the main TGraph-based runs use 100 epochs for NLP and 150 for XLA, while A0 and its component ablations use 50. Final baseline validation uses one scoring pass because configurations are scored independently; TGraph-based final validation averages ten shuffles of fixed-size chunks. For the main TGraph-based test submission, the z-scored predictions of the best four fold models are averaged. Cross-validation scores use each graph's held-out fold model, not this ensemble.
 
 \subsection{Fitting the Data to the Hardware}
 Our hardware was one NVIDIA V100 (32\,GB) per job, 48\,GB host memory, a six-hour limit and one running GPU job per account. Configurations of layout:nlp:random alone occupy 43.5\,GB as 8-bit integers and $\approx$174\,GB as 32-bit floats. Table~\ref{tab:engineering} lists the techniques and their cost.
@@ -291,7 +291,7 @@ where $z = \mathrm{LayerNorm}(h)$ and $\bar{z}_{\mathrm{in}(v)}$, $\bar{z}_{\mat
 \label{fig:arch-tile}
 \end{figure}
 
-\paragraph{Training and inference.} We minimise ListMLE \citep{xia2008listwise} on the fastest-first order, with the optimiser and schedule of the layout models. Each step uses 32 kernels and 64 configurations per kernel, for 100 epochs and three seeds (about 25 minutes per seed on a V100). Each seed keeps its checkpoint with the best top-5 score on validation kernels without a twin. At test time, scores are z-scored within each kernel and averaged over seeds. Two further steps set the final top five. A \emph{twin} is an identical kernel with measured runtimes: 132 of 676 validation kernels have one in training, and 284 of 844 test kernels have one in training or validation, and we rank these kernels by the twin's runtimes. On kernels without a twin, the compiler default (configuration 0) takes the fifth slot unless the model already selected it.
+\paragraph{Tile training and inference.} The saved full-model checkpoints record seeds 0, 1 and 2, ListMLE \citep{xia2008listwise}, 100 training epochs, batches of 32 kernels and 64 sampled configurations per kernel, with no fast-configuration oversampling. AdamW uses lr $10^{-3}$, weight decay $10^{-5}$, 5\% linear warm-up, cosine decay to 5\% of the initial rate and gradient clipping at 1.0. Validation runs every two epochs; checkpoint selection maximises no-twin top-5, choosing epochs 38, 42 and 62. At inference, each seed's scores are standardised within each kernel and averaged. A \emph{twin} is an identical kernel with measured configuration runtimes: validation lookup uses training kernels only (132 of 676 validation kernels have a twin); test lookup uses training and validation kernels (284 of 844 test kernels have a twin). Configurations with measured twin runtimes are prioritised by those runtimes. Without a twin ranking, the default fallback inserts configuration 0 in the fifth slot when absent from the model's top five. These postprocessing choices are separate from the model-only ablations.
 
 \subsection{Use of Existing Work}
 All code was written by our group. We followed the descriptions in the TGraph \citep{khizbullin2025tgraph} and TpuGraphs \citep{phothilimthana2023tpugraphs} papers; components taken from them are attributed in Table~\ref{tab:models} and in the text. We did not copy code from competition participants or public notebooks.
@@ -313,7 +313,8 @@ Input layer & not specified & two-layer MLP (TG) & two-layer MLP (TG) \\
 Graph layer & residual GraphSAGE & resid. GraphSAGE, mean-agg (ours) & GraphSAGE, sum-agg $+$ $L_2$ (TG) \\
 Normalisation & none & none & instance norm (TG) \\
 Attention & none & none & channel (SE) $+$ cross-cfg (TG) \\
-Size & 3 layers, 100--200 & 2 layers, 256 & 2 layers, 256 (TG) \\
+Layers / width & 3 layers, 100--200 & 2 layers, 256 & 2 layers, 256 (TG) \\
+Params. (nlp:default) & not specified & 348{,}673 & 795{,}999 (A0) \\
 Loss & ranking (MSE/ListMLE) & pairwise hinge (TG) & pairwise hinge (TG) \\
 Optimiser & Adam, $10^{-3}$ & AdamW; cosine (ours) & AdamW; cosine (ours) \\
 Inference & single model & 4-fold ensemble & 4-fold $+$ 10-shuffle TTA (TG) \\
@@ -327,9 +328,9 @@ Inference & single model & 4-fold ensemble & 4-fold $+$ 10-shuffle TTA (TG) \\
 \section{Experimental Results and Discussion}
 \subsection{Experimental Setup}
 \paragraph{Cross-validation.} For each collection we merge the official training and validation graphs into five folds grouped by model family, so variants of the same model never appear in both train and validation. We report the mean $\tau$ over all held-out graphs (218 for nlp:default).
-\paragraph{Two development phases.} By design the protocol differs between phases. The baseline phase used a shorter length --- 50 epochs; its end-to-end comparison on nlp:default completed three folds, while the component studies below (width/depth, pruning) use the full five folds. The improvement phase added the TGraph components and ran the final evaluation with five folds and the full length (100 epochs NLP, 150 XLA). We state the protocol with every result.
-\paragraph{Evaluation rows.} During training we validate on 1{,}000 configurations per graph along the sorted runtimes; final scores use 3{,}000 configurations and ten shuffles, fixed in a manifest shared by all runs.
-\paragraph{Comparisons.} Models are compared on the same held-out graphs: the mean $\tau$ over folds, and the mean paired difference in $\tau$ between two models on the same folds.
+\paragraph{Two development phases.} The published baseline learning-rate, width and depth sweeps on nlp:default each use five family-grouped folds, 50 epochs and 218 held-out graphs. We use the width/depth study's default run as the baseline reference. The improvement phase added the TGraph components and ran the main evaluation with five folds and the full length (100 epochs NLP, 150 XLA); the component ablation fixes training at 50 epochs. We state the protocol with every result.
+\paragraph{Evaluation rows.} During training we validate on up to 1{,}000 configurations per graph along the sorted runtimes; final scores use up to 3{,}000. The published baseline sweeps use one scoring pass; the frozen A-series uses ten shuffles. The A-series verifies a shared evaluation manifest across its variants; we do not claim that this manifest was used by the independently executed baseline sweeps or historical main-model runs.
+\paragraph{Comparisons.} The primary score is the mean $\tau$ over all held-out graphs; the unweighted mean and standard deviation of fold scores are separate summaries. Within each sweep or frozen ablation study, paired differences compare matched held-out graphs against that study's reference. The historical main-model comparison is descriptive, since training budgets and model capacity differ; it does not isolate the benefit of architecture alone.
 \paragraph{Hardware and software.} PyTorch 2.14 with CUDA 12.6 on NVIDIA V100 32\,GB GPUs.
 
 \subsection{Main Results}
@@ -351,13 +352,17 @@ xla:default & 0.394 & 0.479 & 0.12 \\
 \label{tab:main}
 \end{table}
 
-On nlp:default the baseline phase reaches $\tau = 0.473$ (three folds, 50 epochs) and the improvement phase 0.558 (five folds, 100 epochs); the advantage is consistent across folds (full: 0.552, 0.555, 0.571, 0.553, 0.560; baseline: 0.483, 0.470, 0.463). This end-to-end gain combines the TGraph components with the longer second-phase training; the ablation isolates each component at a fixed length.
+On nlp:default the baseline reference reaches $\tau = 0.4734$ (five folds, 50 epochs; the default run from the width/depth study) and the improvement phase 0.558 (five folds, 100 epochs). This end-to-end difference combines the TGraph components with longer training and does not isolate an architectural effect; the component ablation compares against its own A0 reference at a fixed training length.
 
-\paragraph{Kaggle submission.} The combined submission (all five collections, tile included) scores 0.69644 public and 0.71890 private, which would place it at rank 18 of 617 teams (top 2.9\%); the competition is closed, so this is a late submission.
+\paragraph{Kaggle submission.} The team reports a historical submission score of 0.69644 public and 0.71890 private, which would place it at rank 18 of 617 teams (top 2.9\%); the competition is closed, so this is a late submission. The identified final CSV, archived as \texttt{out/submission\_final.csv}, contains all 844 saved tile predictions and 50 layout predictions. Recombining those saved predictions reproduces the final CSV byte for byte. The older \texttt{out/submission.csv} retains tile placeholders and is an intermediate artifact, not this final submission.
 
-\subsection{Baseline Width and Depth Study}
+\subsection{Baseline Hyperparameter Studies}
 \label{sec:tuning}
-Varying width and depth on nlp:default around the used setting (width 256, depth 2, lr $10^{-3}$), each with five folds and 50 epochs. A wider (512) or deeper (3--4) network each raise $\tau$ by 0.008--0.012 at up to $3\times$ the time and $2\times$ the memory. We keep 256/2 to match the final model's capacity, so the comparison measures the TGraph components, not size. We also swept the learning rate and kept $10^{-3}$ as the best stable choice.
+We sweep learning rate, width and depth separately on nlp:default around a reference configuration (width 256, depth 2, lr $10^{-3}$), each with five folds, 50 epochs, training seed 42 and 64 configurations per step. Width 512 or depth 3--4 raises $\tau$ by 0.008--0.012, at up to $2.6\times$ the epoch time and $2\times$ the peak memory. All published runs retain 64 configurations per step, including on the largest graph. A configs-per-step sweep script exists, but no results for that sweep are published in the baseline branch.
+
+The learning-rate study is an independent execution of the default configuration: its reference $\tau$ is 0.4731, versus 0.4734 in the width/depth study. Table~\ref{tab:hp} preserves these study-specific references rather than pooling the two executions. LR 0.003 reaches the highest score in its sweep (0.4792), with a paired gain of 0.0062 (95\% family-bootstrap interval $[0.0004,0.0123]$); LR 0.0003 reduces the score to 0.4558. The predeclared rule requires $\Delta\tau>0.01$ and a positive lower confidence bound to replace the default, so LR 0.001 is retained under this rule, rather than being the highest-scoring learning rate. These separate sweeps do not test a combined wider, deeper configuration or learning-rate interactions with it.
+
+Width 512 at depth 2 qualifies under the same rule ($\Delta\tau=0.0117$, 95\% family-bootstrap interval $[0.0075,0.0163]$), as does depth 4 at width 256 ($\Delta\tau=0.0116$, interval $[0.0072,0.0161]$). Depth 3 does not reach the 0.01 threshold. The two qualifying settings have nearly equal observed scores (0.4851 and 0.4850); width 256/depth 4 is the cheaper candidate at 8.1 versus 12.0\,s/epoch and 2.5 versus 4.2\,GB. Their intervals compare each setting against the default, so they do not establish equivalence or superiority between these candidates. We therefore recommend width 256/depth 4 with LR 0.001 as the economical tested alternative for follow-up, while retaining 256/2 only as the reported reference, not as the tuning winner. Width 512/depth 4 remains untested; no combined-setting or longer-training result is inferred from these sweeps.
 \begin{table}[t]
 \centering\small
 \begin{tabular}{lcccc}
@@ -367,45 +372,51 @@ Setting & $\tau$ & $\Delta\tau$ & s/ep & GPU \\
 \multicolumn{5}{l}{\emph{Width} (depth 2)} \\
 64         & 0.456 & $-0.018$ & 1.6  & 0.6G \\
 128        & 0.467 & $-0.007$ & 2.3  & 1.1G \\
-256 (used) & 0.473 & ---      & 4.6  & 2.1G \\
+256 (ref.) & 0.473 & ---      & 4.6  & 2.1G \\
 512        & 0.485 & $+0.012$ & 12.0 & 4.2G \\
 \midrule
 \multicolumn{5}{l}{\emph{Depth} (width 256)} \\
-2 (used) & 0.473 & ---      & 4.6 & 2.1G \\
+2 (ref.) & 0.473 & ---      & 4.6 & 2.1G \\
 3        & 0.481 & $+0.008$ & 6.4 & 2.3G \\
 4        & 0.485 & $+0.012$ & 8.1 & 2.5G \\
+\midrule
+\multicolumn{5}{l}{\emph{Learning rate} (width 256, depth 2)} \\
+0.0003      & 0.4558 & $-0.0173$ & 5.1 & 2.1G \\
+0.001 (ref.) & 0.4731 & ---       & 5.1 & 2.1G \\
+0.003       & 0.4792 & $+0.0062$ & 5.1 & 2.1G \\
 \bottomrule
 \end{tabular}
-\caption{Baseline width/depth on nlp:default (five folds, 50 epochs). $\Delta\tau$ vs the used setting; GPU is peak memory.}
+\caption{Baseline sweeps on nlp:default (five folds, 50 epochs). $\Delta\tau$ is paired against each study's reference: vanthang001 for width/depth, giahan001 for learning rate. GPU is peak memory; s/ep is observed epoch time.}
 \label{tab:hp}
 \end{table}
 
 \subsection{Ablation Study}
 \label{sec:ablation}
-We remove one component at a time from the final model (A0) on nlp:default, keeping code, data, seed and 50 epochs fixed, and score each with the final evaluation (best checkpoint, 3{,}000 configurations, 10 shuffles). A1 no cross-configuration attention (output replaced by zeros); A2 no channel attention (SE gate removed); A3 numeric encoding (values scaled and linearly projected instead of embedded); A4 no instance normalisation; A5 no padding fix (the rule that maps padded layout slots to the padding value).
+We remove one component at a time from the final model (A0) on nlp:default, keeping code, data, seed and 50 epochs fixed, and score each with the final evaluation (best checkpoint, 3{,}000 configurations, 10 shuffles). A1 no cross-configuration attention (output replaced by zeros); A2 no channel attention (SE gate removed); A4 numeric encoding (values scaled and linearly projected instead of embedded); A5 no instance normalisation; A6 no padding fix (the rule that maps padded layout slots to the padding value). We retain the experiment IDs; A3 (edge removal) was excluded from the study. For paired graph-level differences, we compute 95\% percentile intervals from 10{,}000 bootstrap samples of the 42 model families, retaining every graph in each sampled family and averaging over sampled graphs. These intervals describe variation across held-out families at the fixed training seed, conditional on the fitted cross-validation models; they do not include training-seed uncertainty and are not adjusted for multiple comparisons.
 \begin{table}[t]
-\centering\small
-\begin{tabular}{llcc}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccc}
 \toprule
-ID & Variant & $\tau$ & $\Delta\tau$ \\
+ID & Variant & $\tau$ & $\Delta\tau$ & 95\% CI \\
 \midrule
-A0 & Full model & 0.5383 & -- \\
-A1 & No cross-attention & 0.4902 & $-0.0482$ \\
-A2 & No SE attention & 0.5446 & $+0.0063$ \\
-A3 & Numeric encoding & 0.5216 & $-0.0168$ \\
-A4 & No instance norm & 0.5331 & $-0.0052$ \\
-A5 & No padding fix & 0.5466 & $+0.0082$ \\
+A0 & Full model & 0.5383 & -- & -- \\
+A1 & No cross-attn & 0.4902 & $-0.0482$ & $[-0.0658,-0.0328]$ \\
+A2 & No SE attn & 0.5446 & $+0.0063$ & $[+0.0003,+0.0126]$ \\
+A4 & Numeric encoding & 0.5216 & $-0.0168$ & $[-0.0231,-0.0109]$ \\
+A5 & No instance norm & 0.5331 & $-0.0052$ & $[-0.0104,+0.0002]$ \\
+A6 & No padding fix & 0.5466 & $+0.0082$ & $[+0.0031,+0.0136]$ \\
 \bottomrule
 \end{tabular}
-\caption{Ablation on nlp:default: final-evaluation $\tau$ (best checkpoint, 50 epochs, seed 42; 3{,}000 configs, 10 shuffles; 218 held-out graphs). $\Delta\tau$ is relative to A0.}
+\caption{Ablation on nlp:default: final-evaluation $\tau$ (best checkpoint, 50 epochs, seed 42; 3{,}000 configs, 10 shuffles; 218 held-out graphs). $\Delta\tau$ is relative to A0; intervals use paired family-cluster bootstrapping.}
 \label{tab:ablation}
 \end{table}
 
-Removing cross-configuration attention (A1) costs the most, $-0.048$ $\tau$. Numeric encoding (A3) costs 0.017 and instance normalisation (A4) 0.005. Removing SE attention (A2) or the padding fix (A5) slightly raises $\tau$ ($+0.006$, $+0.008$), so neither is clearly beneficial here. The A0 value (0.538) is a single-seed 50-epoch run, below the 100-epoch five-fold main result (0.558, Section~\ref{sec:main}) and not directly comparable. Confidence intervals and a seed analysis are still needed before reading the small deltas as real component effects. Figure~\ref{fig:ablation} shows the per-variant $\Delta\tau$.
+Removing cross-configuration attention (A1) costs the most, $-0.048$ $\tau$, followed by numeric encoding (A4), $-0.017$; both intervals exclude zero. Removing instance normalisation (A5) gives $-0.005$, with an interval that includes zero. Removing SE attention (A2) or the padding fix (A6) raises $\tau$ by 0.006 and 0.008, respectively, with positive intervals at seed 42. These observations do not establish an improvement across training seeds. A0's mean $\tau$ at seeds 42, 1 and 2 is 0.5383, 0.5395 and 0.5421 (mean 0.5400; observed range 0.0038). This three-seed range is descriptive, not an interval or a bound on ablation seed sensitivity: the ablated models have only one seed each. The A0 value (0.538) is a 50-epoch run, below the 100-epoch five-fold main result (0.558, Section~\ref{sec:main}) and not directly comparable. Figure~\ref{fig:ablation} shows the paired differences and their family-bootstrap intervals.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig_ablation_delta.pdf}
-\caption{Change in final-evaluation $\tau$ when one component is removed, relative to the full model (A0). Per-seed confidence intervals still to be added.}
+\caption{Change in final-evaluation $\tau$ relative to A0 at training seed 42. Error bars are 95\% paired family-cluster bootstrap intervals; they exclude training-seed uncertainty.}
 \label{fig:ablation}
 \end{figure}
 
@@ -431,42 +442,47 @@ Hops & $\tau$ & s/ep & GPU & Largest \\
 
 \subsection{Tile Collection Results}
 \label{sec:tile-results}
-Unlike the layout experiments, tile uses the official split with three seeds, and scores are given on all 676 validation kernels and on the 544 without a twin, because duplicates inflate any model's score.
+Unlike the layout experiments, tile uses the official split with three seeds (0, 1 and 2), and scores are given on all 676 validation kernels and on the 544 without a train twin. The no-twin subset separates performance on kernels without an identical training example. This is validation-set analysis, not a held-out test estimate.
 
-\paragraph{From model to submission.} Submitting configurations 0--4 already scores 0.9762. The seed ensemble reaches 0.9838 (0.9820 without twins) and $\tau = 0.8432$. Adding the default configuration raises the top-5 score to 0.9912 (0.9910 without twins), a gain about as large as the model's own over configurations 0--4. Twin lookup then gives our final 0.9925; it adds only 0.0013 here, and those kernels are ranked from measured runtimes rather than predicted.
+\paragraph{Model and postprocessing validation.} The saved CPU recomputation reports 0.9762 for configurations 0--4. The seed ensemble reaches 0.9838 (0.9820 without twins) and $\tau = 0.8432$. Adding the default configuration raises top-5 to 0.9912 (0.9910 without twins). Twin lookup then gives 0.9925, adding 0.0013; matched configurations are ranked using measured training-twin runtimes. The lookup and fallback alter the submitted top-five list, while the reported $\tau$ remains the model ensemble's full-ranking metric. These reconstructed validation scores are distinct from the combined Kaggle score. The final CSV's tile rows match the saved tile predictions, whose exact inference reproduction remains a separate check.
 
-\paragraph{Ablation.} Table~\ref{tab:tile} removes one design choice at a time from a single model, without the ensemble, lookup or fallback. Node features matter most (T4): they give the largest loss on both metrics, persist late in training, and cost only 2.5\% of the parameters. Early join (T2) and message passing (T1) tie, although message passing is 76\% of the parameters; T1 keeps early join, which probably explains why it holds up. ListMLE adds little (T3), since this MSE regresses on $-\log$ runtime z-scored within each kernel's sampled configurations and so still learns order within a kernel. Directed messages show no measurable benefit (T5): the reported $\Delta\tau$ of $-0.0192$ comes from checkpoints chosen early by top-5 (epochs 22 and 16 for two seeds) and shrinks to $-0.0018$ late in training. Top-5 differences below about 0.005 are within noise, so T1--T3 separate from the full model on $\tau$ only. The kernels without a twin give the same picture (full model 0.9797 and 0.8273; T4 $-0.0098$ and $-0.0560$).
+\paragraph{Ablation.} Table~\ref{tab:tile} removes one design choice at a time, with results averaged over three separately trained models, without the ensemble, lookup or fallback. Each seed's checkpoint is selected by its best no-twin validation top-5 score, not by $\tau$. Removing node features (T4) gives the largest observed decrease in both metrics; its paired intervals exclude zero, including on the no-twin subset (top-5 delta $-0.0098$, interval $[-0.0152,-0.0038]$; $\tau$ delta $-0.0560$, interval $[-0.0620,-0.0500]$). T1 and T2 have similar observed top-5 decreases, without establishing equivalence. For T3, the top-5 interval includes zero while the $\tau$ interval is negative. T5 likewise has a top-5 interval spanning zero, but its selected-checkpoint $\tau$ decreases. We compute 95\% percentile intervals from 10{,}000 paired kernel-bootstrap resamples, averaging each kernel's scores over seeds before resampling. These are conditional intervals over kernels, not training seeds or checkpoint selection; they assume independent kernels and are not adjusted for multiple comparisons.
+
+\paragraph{Seed and checkpoint sensitivity.} Across seeds 0, 1 and 2, the full model's top-5 is $0.9816\pm0.0019$ and $\tau$ is $0.8317\pm0.0078$ (sample SD). For T5, the paired seed-delta SD in $\tau$ is 0.0287, showing variability not captured by the kernel-only interval. The post-hoc epochs 82--100 window gives $\Delta\tau$ of $-0.0213$, $-0.0218$, $-0.0163$, $-0.0440$ and $-0.0018$ for T1--T5, respectively. In particular, T5's decrease shrinks from $-0.0192$ at the selected checkpoints, so its interpretation depends on checkpoint choice. These later-window means are exploratory sensitivity summaries, without paired kernel intervals.
 \begin{table}[t]
-\centering\small
-\begin{tabular}{lccc}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcc}
 \toprule
-Model & $\Delta$Top-5 & $\Delta\tau$ & $\Delta\tau_{\mathrm{late}}$ \\
+Model & $\Delta$Top-5 & $\Delta\tau$ \\
 \midrule
-T4: no node features & $-0.0086$ & $-0.0524$ & $-0.0440$ \\
-T2: late join & $-0.0043$ & $-0.0176$ & $-0.0218$ \\
-T1: no message passing & $-0.0047$ & $-0.0120$ & $-0.0213$ \\
-T3: MSE loss & $-0.0037$ & $-0.0078$ & $-0.0163$ \\
-T5: undirected & $-0.0006$ & $-0.0192$ & $-0.0018$ \\
+T4: no node feats & \shortstack{$-0.0086$\\$[-0.0131,-0.0037]$} & \shortstack{$-0.0524$\\$[-0.0577,-0.0471]$} \\
+T1: no messages & \shortstack{$-0.0047$\\$[-0.0085,-0.0005]$} & \shortstack{$-0.0120$\\$[-0.0146,-0.0093]$} \\
+T2: late join & \shortstack{$-0.0043$\\$[-0.0074,-0.0013]$} & \shortstack{$-0.0176$\\$[-0.0207,-0.0145]$} \\
+T3: MSE loss & \shortstack{$-0.0037$\\$[-0.0072,+0.0000]$} & \shortstack{$-0.0078$\\$[-0.0111,-0.0046]$} \\
+T5: undirected & \shortstack{$-0.0006$\\$[-0.0030,+0.0017]$} & \shortstack{$-0.0192$\\$[-0.0221,-0.0165]$} \\
 \midrule
-Baseline & $-0.0292$ & $-0.1751$ & $-0.1178$ \\
+Baseline & \shortstack{$-0.0292$\\$[-0.0356,-0.0229]$} & \shortstack{$-0.1751$\\$[-0.1835,-0.1665]$} \\
 \bottomrule
 \end{tabular}
-\caption{Tile ablation on validation (676 kernels, mean over three seeds, ranked by importance): change from the full model (top-5 0.9816, $\tau$ 0.8317) at each seed's chosen checkpoint; the baseline scores 0.9524 and 0.6566. $\Delta\tau_{\mathrm{late}}$ uses the mean over epochs 82--100, a check added after seeing the results.}
+\caption{Tile ablation on validation (676 kernels, three seeds), ordered by observed top-5 decrease. Each cell gives a paired delta and 95\% kernel-bootstrap interval, relative to the full model (top-5 0.9816, $\tau$ 0.8317), at no-twin-top-5-selected checkpoints. The baseline scores 0.9524 and 0.6566. T3's top-5 upper bound is slightly positive before rounding. Intervals exclude training-seed and selection uncertainty.}
 \label{tab:tile}
 \end{table}
 
-\paragraph{Baseline.} Its gap to a perfect top-5 score is 2.6 times the full model's, and its loss exceeds the sum of the single drops by 33\% on top-5 and 12\% on late $\tau$. Direction has no effect without message passing, so it makes four effective changes. Two of its seeds chose epoch 4, which overstates its reported $\tau$ loss.
+\paragraph{Baseline.} The minimal baseline changes several components together, so its decrease cannot be attributed to one component or interpreted as the sum of the single removals. With no message passing, the direction setting has no operational effect. Top-5-selected checkpoints can have lower $\tau$ than later checkpoints, so the baseline's selected-checkpoint and later-window deltas answer different questions.
 
-\paragraph{Limits.} These are validation scores from three seeds, with checkpoints chosen on the same kernels, so reported top-5 is slightly optimistic. The default fallback also narrows the gaps: with it, every single-choice variant scores 0.990--0.991 over epochs 82--100.
+\paragraph{Limits.} Checkpoints and submission heuristics are assessed on the same validation split, so these scores are subject to selection optimism of unquantified size. The epochs 82--100 window was examined after seeing the results; it is exploratory and does not replace the original checkpoint criterion or provide independent confirmation. Three-seed variation describes training variability on this fixed split, not uncertainty over unseen kernels. Kernel bootstrapping does not account for dependence among related kernels; the no-train-twin subset is a sensitivity check, not a correction for all possible dependence. The default fallback narrows the observed later-window scores to 0.990--0.991 for the single-choice variants; those heuristic-assisted scores are separate from the model-only ablation table.
+
+\paragraph{Reproduction status.} The saved CPU inference log matches 723 of 844 saved test rankings exactly (732 as unordered top-five sets) with twin lookup and default fallback enabled. Thus the current reconstruction does not exactly reproduce the saved predictions. Device arithmetic, preprocessing and prediction provenance have not been isolated as causes; an inference comparison in the original environment is still needed. This discrepancy does not change the verified model-only validation summaries, but limits claims about reproducing the submitted artifact.
 
 \subsection{Discussion and Limitations}
 \paragraph{Deviations from TGraph.} Much shorter training, the configuration cap, no dropout, a cross-attention temperature initialised at 1.0 instead of 0.5, an added configurable-node flag, and our own choices where the paper is unspecific.
 \paragraph{List-size dependence.} Because cross-configuration attention compares configurations in a batch, scores depend on which share a forward pass; training and evaluation use the same list size, and averaging over shuffles improves the final scores.
-\paragraph{Evaluation.} Our scores are not directly comparable with published numbers (different splits). Absolute scores inherit the cap and shorter training, though these affect all our models equally.
+\paragraph{Evaluation.} Our scores are not directly comparable with published numbers because protocols and splits differ. The configuration cap and training length are fixed within each frozen component comparison; training budgets differ between the baseline sweeps and historical main-model runs. Tile results use a separate validation protocol and metric.
 
 % =====================================================================
 \section{Conclusion}
-We re-implemented TGraph for TPU layout ranking within a modest compute budget, reducing a 174\,GB collection to 9\,GB of RAM and a five-fold cross-validation to one GPU job. The model reaches $\tau$ between 0.39 and 0.91 and clearly outperforms a GraphSAGE baseline in the same pipeline. Enlarging the baseline gains only 0.008--0.012 $\tau$ at several times the cost, so 256/2 is a good trade-off; the ablation attributes most of the gain to cross-configuration attention, the categorical encoding and instance normalisation ($\approx$0.04 $\tau$ each) while channel attention matters little; and one-hop pruning is both the most accurate and the cheapest. For tile, a separate early-join GraphSAGE model reaches a validation top-5 score of 0.9925 with a seed ensemble, twin lookup and a default-configuration fallback, and node features are its most important component.
+We re-implemented TGraph for TPU layout ranking within a modest compute budget, reducing a 174\,GB collection to 9\,GB of RAM and a five-fold cross-validation to one GPU job. The model reaches $\tau$ between 0.39 and 0.91; on nlp:default its observed score exceeds the GraphSAGE baseline under the reported, unequal capacity and training budgets. Baseline width 512 and depth 4 separately satisfy the improvement rule over the 256/2 reference; width 256/depth 4 is the cheaper tested candidate for follow-up, while the width 512/depth 4 combination is untested. The single-seed ablation shows observed decreases of 0.048, 0.017 and 0.005 $\tau$ when removing cross-configuration attention, replacing categorical embeddings with numeric encoding and removing instance normalisation, respectively. Removing SE attention or the padding fix yields small increases at seed 42; repeated ablation seeds are needed to assess their stability. One-hop pruning is both the most accurate and the cheapest. For tile, a separate early-join GraphSAGE model has a reconstructed validation top-5 score of 0.9925 with a seed ensemble, twin lookup and a default-configuration fallback, and removing node features gives its largest observed ablation decrease.
 
 \bibliography{report_sc4000}
 

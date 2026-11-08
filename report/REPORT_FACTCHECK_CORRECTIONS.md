@@ -1,5 +1,13 @@
 # Report Correction Guide — "Ranking TPU Compiler Configurations with GNNs"
 
+> Historical review notes, superseded by `report_handoff.md` and the current
+> `report_sc4000_full.tex` as of 2026-11-09. Do not apply the suggestions below
+> as a current checklist: they include outdated ablation/protocol statements,
+> a citation-year recommendation that does not account for the 2025 journal
+> publication, and a GPU-memory claim that confuses baseline and full models.
+> Tile is now written and the final CSV is identified; exact inference
+> reproduction remains open as documented in the current handoff.
+
 Fact-check of the report against the three **sources of truth**, with each change scoped so it
 does **not** force edits elsewhere unless noted.
 

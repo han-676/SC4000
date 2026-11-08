@@ -2,6 +2,7 @@
 __pycache__/
 data/
 *.zip
+!/report/overleaf_report.zip
 eda_out/
 submissions/
 kaggle.json
