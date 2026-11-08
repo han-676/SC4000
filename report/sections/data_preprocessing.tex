@@ -1,6 +1,6 @@
-% Data and Preprocessing -- drafted by Han (Member 2). Numbers come from eda.py / prepare.py
-% (eda_out/graphs.csv, data/processed/manifest.csv); regenerate the figure with report/make_figures.py.
-% Needs \usepackage{booktabs} and \usepackage{graphicx}; cite key tpugraphs is in refs_data.bib.
+% Data and Preprocessing -- drafted by Han (Member 2). Numbers come from run_eda.py / prepare_data.py
+% (outputs/eda/graphs.csv, data/processed/manifest.csv); regenerate with report/scripts/make_figures.py.
+% Needs \usepackage{booktabs} and \usepackage{graphicx}; cite key tpugraphs is in report/references.bib.
 
 \section{Data and Preprocessing}
 \label{sec:data}
@@ -62,7 +62,7 @@ differ by a median of under 0.1\% and at most 1\% for layout, so we treat the ta
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_runtime_spread.pdf}
+\includegraphics[width=\columnwidth]{figures/fig_runtime_spread.pdf}
 \caption{Runtime spread within each training graph (log scale). Training graph counts are given in Table~\ref{tab:data}.}
 \label{fig:spread}
 \end{figure}

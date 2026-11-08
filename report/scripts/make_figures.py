@@ -1,6 +1,6 @@
-"""Figures for the report's data section, built from eda_out/graphs.csv (run eda.py first).
+"""Figures for the report's data section, built from outputs/eda/graphs.csv.
 
-    uv run report/make_figures.py
+    uv run python report/scripts/make_figures.py
 """
 from pathlib import Path
 
@@ -9,13 +9,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 ORDER = ["tile:xla", "layout:xla:random", "layout:xla:default", "layout:nlp:random", "layout:nlp:default"]
 INK, MUTED, MARK = "#1f2328", "#6e7781", "#2f6fb0"
 
 
 def runtime_spread():
-    df = pd.read_csv(ROOT / "eda_out" / "graphs.csv")
+    df = pd.read_csv(ROOT / "outputs" / "eda" / "graphs.csv")
     df = df[(df.split == "train") & df.rt_max_over_min.notna()]
     data = [df[df.collection == c].rt_max_over_min.values for c in ORDER]
 
@@ -35,7 +35,7 @@ def runtime_spread():
         ax.spines[s].set_visible(False)
     ax.tick_params(colors=INK, length=2)
     fig.tight_layout()
-    out = ROOT / "report" / "fig_runtime_spread.pdf"
+    out = ROOT / "report" / "figures" / "fig_runtime_spread.pdf"
     fig.savefig(out)
     fig.savefig(out.with_suffix(".png"), dpi=200)
     print("wrote", out)
