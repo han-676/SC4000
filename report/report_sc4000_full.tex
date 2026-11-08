@@ -382,33 +382,32 @@ Setting & $\tau$ & $\Delta\tau$ & s/ep & GPU \\
 
 \subsection{Ablation Study}
 \label{sec:ablation}
-We remove one TGraph component at a time from the final model on nlp:default, keeping code, data, folds, rows, seed and 50 epochs fixed. A1 no cross-configuration attention (output replaced by zeros); A2 no channel attention (SE gate removed); A3 numeric encoding (values scaled and linearly projected instead of embedded); A4 no instance normalisation.
+We remove one component at a time from the final model (A0) on nlp:default, keeping code, data, seed and 50 epochs fixed, and score each with the final evaluation (best checkpoint, 3{,}000 configurations, 10 shuffles). A1 no cross-configuration attention (output replaced by zeros); A2 no channel attention (SE gate removed); A3 numeric encoding (values scaled and linearly projected instead of embedded); A4 no instance normalisation; A5 no padding fix (the rule that maps padded layout slots to the padding value).
 \begin{table}[t]
 \centering\small
-\begin{tabular}{lcc}
+\begin{tabular}{llcc}
 \toprule
-Model & $\tau$ & $\Delta\tau$ \\
+ID & Variant & $\tau$ & $\Delta\tau$ \\
 \midrule
-Final model & 0.533 & --- \\
-A1 no cross-attention & 0.490 & $-0.043$ \\
-A2 no SE attention & 0.524 & $-0.009$ \\
-A3 numeric encoding & 0.491 & $-0.042$ \\
-A4 no instance norm & 0.492 & $-0.041$ \\
+A0 & Full model & 0.5383 & -- \\
+A1 & No cross-attention & 0.4902 & $-0.0482$ \\
+A2 & No SE attention & 0.5446 & $+0.0063$ \\
+A3 & Numeric encoding & 0.5216 & $-0.0168$ \\
+A4 & No instance norm & 0.5331 & $-0.0052$ \\
+A5 & No padding fix & 0.5466 & $+0.0082$ \\
 \bottomrule
 \end{tabular}
-\caption{Ablation on nlp:default: validation $\tau$ after 50 epochs (218 held-out graphs).}
+\caption{Ablation on nlp:default: final-evaluation $\tau$ (best checkpoint, 50 epochs, seed 42; 3{,}000 configs, 10 shuffles; 218 held-out graphs). $\Delta\tau$ is relative to A0.}
 \label{tab:ablation}
 \end{table}
 
-Every component contributes. Cross-configuration attention, the categorical encoding and instance normalisation each cost $\approx$0.04 $\tau$; channel attention only 0.009, in line with TGraph. All ablation comparisons are at 50 epochs, so the final-model value here (0.533) sits below the 100-epoch main result (0.558, Section~\ref{sec:main}) and the two are not directly comparable. Without cross-configuration attention the model is close to the baseline (0.490 vs 0.473), so it alone accounts for most of the advantage. Figure~\ref{fig:ablation} shows per-fold changes.
+Removing cross-configuration attention (A1) costs the most, $-0.048$ $\tau$. Numeric encoding (A3) costs 0.017 and instance normalisation (A4) 0.005. Removing SE attention (A2) or the padding fix (A5) slightly raises $\tau$ ($+0.006$, $+0.008$), so neither is clearly beneficial here. The A0 value (0.538) is a single-seed 50-epoch run, below the 100-epoch five-fold main result (0.558, Section~\ref{sec:main}) and not directly comparable. Confidence intervals and a seed analysis are still needed before reading the small deltas as real component effects. Figure~\ref{fig:ablation} shows the per-variant $\Delta\tau$.
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_ablation.png}
-\caption{Change in validation $\tau$ when one component is removed, per fold (epoch 50). Bars: mean over folds.}
+\includegraphics[width=\columnwidth]{fig_ablation_delta.pdf}
+\caption{Change in final-evaluation $\tau$ when one component is removed, relative to the full model (A0). Per-seed confidence intervals still to be added.}
 \label{fig:ablation}
 \end{figure}
-
-\paragraph{Interaction with test-time augmentation.} In the final evaluation (3{,}000 configurations, ten shuffles), A3 and A4 gain 0.03--0.04 over Table~\ref{tab:ablation}, A2 $\approx$0.02 and A1 nothing. Without categorical encoding or instance normalisation the scores depend more on which configurations share a batch, and averaging over shuffles repairs part of this.
 
 \subsection{Pruning Depth}
 \label{sec:prune}
