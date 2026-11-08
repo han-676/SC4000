@@ -1,0 +1,22 @@
+Recomputed locally on CPU from ['model_seed0.pt', 'model_seed1.pt', 'model_seed2.pt']
+features kept: node 101/140, config 21/24
+constant config columns dropped: ['kernel_d5', 'input_d4', 'input_d5']
+
+valid (676 kernels, 544 without a train twin):
+                                    top5  top5_notwin     tau  tau_notwin
+method                                                                   
+configs 0-4 (sample submission)   0.9762       0.9779  0.0000      0.0000
+ensemble of 3                     0.9838       0.9820  0.8432      0.8392
+ensemble + default in slot 5      0.9912       0.9910  0.8432      0.8392
+ensemble + twin lookup            0.9853       0.9820  0.8432      0.8392
+ensemble + twin lookup + default  0.9925       0.9910  0.8432      0.8392
+note: tau is computed from the ensemble scores, so twin lookup and the default slot do not change it.
+valid done in 869 s
+
+test kernels: 844, with a twin: 284
+match with the saved tile_predictions.csv (same 5 configs in the same order / same set of 5):
+  twin lookup on  | default in slot 5 on : 723/844 exact, 732/844 same set
+  twin lookup on  | default in slot 5 off: 351/844 exact, 352/844 same set
+  twin lookup off | default in slot 5 on : 440/844 exact, 449/844 same set
+  twin lookup off | default in slot 5 off: 89/844 exact, 95/844 same set
+finished in 1835 s

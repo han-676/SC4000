@@ -1,45 +1,109 @@
-# Report handoff — TPU layout ranking
+# Report handoff — layout and tile ranking
 
-**As of 2026-11-08.** The layout part of the report is complete and internally consistent. The tile part still needs writing. Three files make up the handoff: the **LaTeX source** (`report_sc4000.tex`), a **two-column PDF** (`report_sc4000_full.pdf`), and this note.
+Updated 2026-11-09. The editable source is `report/report_sc4000_full.tex`.
+The current compiled report is `report/final_report.pdf` (9 pages), built in
+Overleaf and visually reviewed on 2026-11-09. Use this PDF for review/sharing.
+Older report drafts were removed during consolidation onto `main`. The
+matching Overleaf project is packaged as `report/overleaf_report.zip`.
 
-## What's in the report now
+## Current report content
 
-- **Front matter:** abstract, intro (1.1 Competition/Challenges, 1.2 What We Did, 1.3 Roles table, 1.4 Leaderboard result with the real submission screenshot).
-- **Methodology 3.1–3.9:** problem/data, why a GNN/TGraph, preprocessing, model, baseline, training, hardware fitting, tile placeholder (3.8), use of existing work. Includes the 3-way model-comparison table.
-- **Two drawn architecture diagrams** (layer by layer, not text):
-  - Figure 2 — final model (TGraph): MLP → *residual block ×2* (InstanceNorm → GraphSAGE sum-agg+L₂ → SE attention → cross-config attention → GELU+residual) → mean pool → linear.
-  - Figure 3 — baseline: same skeleton, residual GraphSAGE block with **no norm, no attention** (what the ablation removes).
-- **Results 4.1–4.6:** main CV table, two-phase setup, width/depth study, ablation (with the per-fold figure embedded), pruning study, discussion.
-- Conclusion + references.
+The source covers layout preprocessing, baseline and TGraph-based architectures,
+main layout results, baseline LR/width/depth sweeps, component ablations with
+paired family-bootstrap intervals, pruning, and a separate tile model and study.
+Tile is no longer an unwritten placeholder.
 
-## Key numbers
+- Layout main CV tau: nlp:random 0.911; nlp:default 0.558;
+  xla:random 0.429; xla:default 0.394.
+- Published baseline reference: 0.4734, five folds, 50 epochs; main NLP model:
+  100 epochs. Their capacity and budgets differ.
+- LR sweep reference is an independent execution (0.4731).
+  LR 0.001 is retained under the predefined improvement rule.
+- Width 512/depth 2 and width 256/depth 4 each qualify over the default.
+  The latter is the cheaper tested follow-up candidate. Width 512/depth 4
+  has not been tested.
+- A-series final evaluation at seed 42: A0 0.5383; A1 0.4902; A2 0.5446;
+  A4 0.5216; A5 0.5331; A6 0.5466. A3 was excluded.
+  Paired intervals and the descriptive A0 three-seed analysis are included.
+- Tile model-only ablation: 21 runs across full/T1--T5/minimal baseline,
+  three seeds each. Means, kernel-bootstrap intervals, checkpoint selection
+  and post-hoc epochs 82--100 deltas were checked against raw outputs.
 
-- **Main CV (Kendall τ):** nlp:random 0.911 · nlp:default 0.558 · xla:random 0.429 · xla:default 0.394.
-- **Baseline → final (nlp:default):** 0.473 (3 folds, 50 ep) → 0.558 (5 folds, 100 ep).
-- **Width/depth:** 256/depth-2 used; wider (512) or deeper (3–4) gains only +0.008–0.012 τ at up to 3× time / 2× memory. LR swept, 10⁻³ kept.
-- **Ablation (τ @50 ep):** final 0.533; −cross-attn 0.490, −SE 0.524, numeric-enc 0.491, −inst-norm 0.492.
-- **Pruning:** 1 hop best and cheapest (0.473, 5 s/ep, 2.1 GB); deeper = up to 5× time / 7× memory for no gain.
-- **Kaggle (all 5 collections, tile included):** public **0.69644**, private **0.71890** → **rank 18 of 617 (top 2.9%)**, late submission.
+## Tile training and inference
 
-## Tile status
+The full-model checkpoint arguments confirm ListMLE, 100 epochs, batches of
+32 kernels, 64 configurations per kernel, hidden 128, three graph layers,
+LR 0.001, weight decay 1e-5, warm-up 5%, gradient clip 1.0 and validation
+every two epochs. Seeds 0/1/2 select epochs 38/42/62 by no-twin top-5.
+Inference standardises scores within each kernel before averaging the seeds.
+Validation twin lookup uses training kernels only (132/676 have a twin);
+test lookup uses training plus validation kernels (284/844 have a twin).
 
-The Kaggle **result already includes tile**, so the leaderboard/result sections carry no "pending" mark. What is still missing is the **tile model write-up**: §3.8 (features, model, loss, training, its validation score), the tile row in the data table, and confirming no external code was used for it. These spots are flagged with amber "TILE — TO BE COMPLETED" notes.
+Reconstructed validation: ensemble top-5 0.9838, with default 0.9912,
+with default and train-twin lookup 0.9925. Tau 0.8432 is the ensemble's
+full-ranking metric; lookup/fallback modify the selected list, not that tau.
+These validation results do not identify the historical Kaggle upload.
 
-## Still open (owners)
+## Submission provenance — final CSV identified
 
-1. **Tile model section** (§3.8) + tile data row — tile owner.
-2. **Two roles** in Table 1 (Pham Gia Phuc, Luu Nguyen Ngoc Anh) — marked `[TODO: confirm role]`.
-3. *(Optional)* retrain the final model with a true 50-epoch schedule for a cleaner ablation reference.
+Historical team-reported scores: public 0.69644, private 0.71890.
+The user identified `/Users/ngvanthang/Downloads/submission_final.csv` as the
+final result. Its exact bytes are archived as `out/submission_final.csv`.
+SHA-256: `bcef963b5c441da8ae8aaccc477baa26092210c8fbf9a3813a64aa39599618c5`.
+It contains 894 unique IDs: 844 tile and 50 layout. The final CSV matches the
+reconstruction below byte for byte. The association with the reported Kaggle
+scores is supplied by the user; no Kaggle API/history verification was performed.
 
-## Conflicts checked and resolved
+- `out/submission.csv`: all 844 tile rows are the sample placeholder
+  `0;1;2;3;4`; it does not contain the learned tile rankings.
+- Both `out/layout/submission_all_layout*.csv` likewise retain tile placeholders.
+- `out/tile/submission_with_tile.csv` matches all 844 saved tile predictions.
+  It has 894 total rows, but its layout values must not be assumed to identify
+  the final layout submission.
+- `report/analysis/tile/submission_candidate_with_saved_tile.csv` is a new,
+  explicitly unscored candidate. It preserves the 50 layout rows in
+  `out/submission.csv` and replaces only the 844 tile rows with saved predictions.
+  The originals were preserved. This reconstruction is byte-identical to the
+  user-identified final CSV; it is not a new submission or a new scored run.
 
-- Width/depth & pruning use **5 folds** (not 3) — the two-phase note was reworded so it no longer says the baseline tuning used three folds.
-- The ablation runs at **50 epochs** throughout (variants and final-model reference), confirmed from the ablation logs (`ablation_results/`); the 100-epoch main result (0.558) is a separate, longer run and not directly comparable to the ablation's 0.533.
-- **Epoch counts are now consistent:** baseline width/depth tuning (§4.3), ablation (§4.4) and pruning (§4.5) all use 50 epochs; 100 epochs (150 for XLA) applies only to the main/final-model result (§4.2). §4.3 (tuning, on the baseline) and §4.4 (ablation, on the final model) are separate studies.
-- Chu Gia Han's "learning-rate study" role now has a matching one-line mention in §4.3.
-- Abstract no longer claims tile is "not included" — only that its write-up is pending.
+The CPU recomputation matches 723/844 saved test rankings exactly and 732/844
+as unordered sets with lookup/default enabled. The mismatch is not resolved.
+No device, preprocessing or tie-breaking explanation has been established.
 
-## The two PDFs
+## Remaining actions
 
-- **`report_sc4000_full.pdf`** — this two-column draft, generated here. Readable and complete for the layout work; use it to review and share.
-- **Official AAAI typeset** — compile `report_sc4000.tex` in Overleaf (AAAI 2025 template + `aaai25.sty/.bst` + `report_sc4000.bib`). The generated PDF and the LaTeX hold the same content; the LaTeX is the editable source teammates work in.
+1. Deferred at the user's request: exact tile inference reproduction. Retain
+   the report's limitation; no TC1 setup or new inference job is required now.
+   If resumed, the tile runner can use `report/scripts/check_tile_reproduction.py` in the original
+   data/environment to capture device, code/checkpoint/data hashes, per-kernel
+   comparisons and scores. See `report/analysis/tile/README.md`.
+2. Recompile and visually review again if the source changes. The current
+   9-page PDF was checked for table/figure clipping, references and contributions;
+   Tables 7 and 9 are dense but readable.
+
+## Confirmed contributions
+
+All roles are now confirmed. A-series IDs below refer to layout experiments,
+not the separately labelled tile T-series.
+
+- Phan The Manh: TGraph re-implementation, data pipeline, training/cluster jobs,
+  NLP layout models, baseline and report.
+- Pham Gia Phuc: tile design/training/inference, tile ablation study/analysis,
+  layout A5 (no instance normalisation), A6 (no padding fix), tile report section.
+- Nguyen Van Thang: baseline width/depth study, layout A1 (no cross-configuration
+  attention), A2 (no SE channel attention), report.
+- Chu Gia Han: baseline learning-rate study, A0 full-model layout reference.
+- Luu Nguyen Ngoc Anh: layout A4 (numeric encoding instead of categorical
+  embeddings), report and presentation slides.
+
+## Reproducible evidence
+
+- `report/analysis/ablation/`: pinned source, raw-result provenance,
+  bootstrap summaries and per-graph deltas.
+- `report/analysis/baseline/`: original published sweep CSVs and reference identities.
+- `report/analysis/tile/`: verified seed summaries, paired intervals,
+  checkpoint arguments and submission-file hashes.
+- `report/scripts/make_ablation_figure.py`: builds the layout effect figure.
+- `report/scripts/check_tile_evidence.py`: audits all tile runs and intervals.
+- `report/scripts/audit_tile_submission.py`: audits metadata and builds the
+  separate submission candidate without overwriting any original.

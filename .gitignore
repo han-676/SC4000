@@ -3,6 +3,19 @@ __pycache__/
 .DS_Store
 data/
 *.zip
+!/report/overleaf_report.zip
+!/ablation/frozen_v1.zip
+!/ablation/frozen_v2.zip
+!/ablation/results/result_a0_full.zip
+!/ablation/results/result_a0_seed1.zip
+!/ablation/results/result_a0_seed2.zip
+!/ablation/results/result_a1_no_cross.zip
+!/ablation/results/result_a2_no_se.zip
+!/ablation/results/result_a4_numeric.zip
+!/ablation/results/result_a5_no_instnorm.zip
+!/ablation/results/result_a6_no_padfix.zip
+!/tpu_baseline/results/hp_results_vanthang001_width_depth.zip
+!/tpu_baseline/results/hp_results_giahan001.zip
 eda_out/
 submissions/
 outputs/
@@ -10,3 +23,7 @@ experiments/runs/
 kaggle.json
 eda_log.txt
 prepare_log.txt
+logs/
+# Resume states are not needed for reviewed results; best checkpoints are kept.
+state_seed*.pt
+state_fold*.pt

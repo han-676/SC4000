@@ -1,0 +1,47 @@
+{
+  "files": [
+    {
+      "file": "out/submission.csv",
+      "sha256": "19bef579258b366507952ce6ffc7f71b14cb2dc8a30c379760d9ea00e3e46ba5",
+      "rows": 894,
+      "tile_rows": 844,
+      "tile_placeholders": 844,
+      "tile_matches_saved": 8
+    },
+    {
+      "file": "out/tile/submission_with_tile.csv",
+      "sha256": "26898649b591f6a314da2c05197cd1d3bf0c452bc9529d9bb24ed59912733706",
+      "rows": 894,
+      "tile_rows": 844,
+      "tile_placeholders": 8,
+      "tile_matches_saved": 844
+    },
+    {
+      "file": "out/layout/submission_all_layout.csv",
+      "sha256": "f28bcec8e0a8f17f7a8365e5af5343965da3e7a776b9fd514747b9527c9b19ae",
+      "rows": 894,
+      "tile_rows": 844,
+      "tile_placeholders": 844,
+      "tile_matches_saved": 8
+    },
+    {
+      "file": "out/layout/submission_all_layout-2.csv",
+      "sha256": "19bef579258b366507952ce6ffc7f71b14cb2dc8a30c379760d9ea00e3e46ba5",
+      "rows": 894,
+      "tile_rows": 844,
+      "tile_placeholders": 844,
+      "tile_matches_saved": 8
+    }
+  ],
+  "candidate": "report/analysis/tile/submission_candidate_with_saved_tile.csv",
+  "candidate_sha256": "bcef963b5c441da8ae8aaccc477baa26092210c8fbf9a3813a64aa39599618c5",
+  "candidate_status": "Byte-identical reconstruction of user-identified final submission.",
+  "kaggle_upload_identity": {
+    "file": "out/submission_final.csv",
+    "sha256": "bcef963b5c441da8ae8aaccc477baa26092210c8fbf9a3813a64aa39599618c5",
+    "source": "User identified /Users/ngvanthang/Downloads/submission_final.csv as the final result.",
+    "reported_public_score": 0.69644,
+    "reported_private_score": 0.7189,
+    "verification": "CSV content verified locally; upload/score association supplied by user, not Kaggle API."
+  }
+}

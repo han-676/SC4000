@@ -1,0 +1,51 @@
+python 3.11.14 | torch 2.14.1+cu126 (CUDA 12.6) | numpy 2.2.6 | pandas 2.3.3 | scipy 1.15.3 | 36 pinned packages checked against env_lock.txt
+ENV OK
+stage identity fold 0 | VARIANT a5_no_instnorm | changed {'INST_NORM': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cpu  0.0 GB | OUT /tc1home/UG/giahan001/freeze_v2/candidate/ablation/out_a5_no_instnorm
+
+VARIANT a5_no_instnorm (base a5_no_instnorm) | OUT /tc1home/UG/giahan001/freeze_v2/candidate/ablation/out_a5_no_instnorm
+  setting diff vs a0_full: {'INST_NORM': {'a0': True, 'variant': False}} (preset {'INST_NORM': False})
+  fold n_dim: {'0': 30, '1': 30, '2': 30, '3': 30, '4': 30}
+  param_count_total {'0': 794975, '1': 794975, '2': 794975, '3': 794975, '4': 794975} | effective {'0': 794974, '1': 794974, '2': 794974, '3': 794974, '4': 794974}
+  inactive: f_out.bias (1)
+  source_hash         b15b0032af61f9315d94f55bdb10a2b218f3e8c982495aaa77a1ae91c0bdb0e3
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+IDENTITY OK
+srun: job 72193 queued and waiting for resources
+srun: job 72193 has been allocated resources
+Tesla V100-PCIE-32GB, 32768 MiB
+stage check fold 0 | VARIANT a5_no_instnorm | changed {'INST_NORM': {'a0': True, 'variant': False}} | torch 2.14.1+cu126 | cuda Tesla V100-PCIE-32GB 34.1 GB | OUT /tc1home/UG/giahan001/freeze_v2/candidate/ablation/out_a5_no_instnorm
+
+[0] VARIANT a5_no_instnorm | OUT /tc1home/UG/giahan001/freeze_v2/candidate/ablation/out_a5_no_instnorm
+    setting diff vs a0_full: {'INST_NORM': {'a0': True, 'variant': False}}
+    param_count_total {'0': 794975, '1': 794975, '2': 794975, '3': 794975, '4': 794975} | param_count_effective {'0': 794974, '1': 794974, '2': 794974, '3': 794974, '4': 794974}
+  source_hash         b15b0032af61f9315d94f55bdb10a2b218f3e8c982495aaa77a1ae91c0bdb0e3
+  data_manifest_hash  74fea5f402028e06845d41140d4090764df8c2e0bb7c9a256160f9ef306e28f9
+  fold_hash           c5fb80bca4d678b7c970c3122ca1c34392db65d01c19068f90711fc9feff0d9d
+  eval_hash           e1c0a8a58e397759422ee0e395fd3fcb86bf8a1377f586fe1771ae117a20007a
+
+[1] folds (train + valid, grouped by model family):
+    graphs per fold: {0: 43, 1: 43, 2: 43, 3: 45, 4: 44} | families: 42
+    every family sits in exactly one fold: OK
+
+[2] loading 13 graphs (12 smallest + largest) ...
+  check: 13/13 | 0.3 min | ETA 0.0 min | configs in RAM 0.3 GB
+    evaluation rows + permutations equal the manifest: OK
+    layout slots beyond tensor rank that are 0: 100.00% (LAYOUT_PAD_FIX=True; OK)
+    configs returned in the requested order: OK
+
+[3] check model 793,695 params | memory 19.9 KB per node x config | largest graph (2,850 nodes after pruning) gets 64 configs per step
+
+[4] forward finite: OK | structural gradient check (64 configs of small_bert_bert_en_uncased_L-2_H-768_A-12_batch_size_32_test):
+    inactive: f_out.bias (1)
+    thresholds: INACTIVE_ATOL 1e-07 | ACTIVE_MIN 1e-10
+    observed: inactive |grad| max 5.960e-08 | smallest active |grad| sum 1.016e-10 (blocks.0.T)
+    structural gradient check: OK
+
+[5] learning check: 150 steps on 4 small graphs, tau on UNSEEN configs
+    loss 0.997 -> 0.663 | tau [0.029 0.017 0.031 0.021] -> [0.423 0.391 0.388 0.3  ] -> LEARNS
+
+[6] speed: ~13 s per epoch (174 train graphs per fold) -> 50 epochs ~ 0.2 h per fold -> 1 job(s) of 5.5 h per fold, 5 folds ~ 0.9 GPU-hours
+
+CHECK OK

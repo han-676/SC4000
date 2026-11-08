@@ -1,78 +1,110 @@
-# SC4000 project: Google - Fast or Slow? Predict AI Model Runtime
+# SC4000 — TPU compiler configuration ranking
 
-Kaggle: https://www.kaggle.com/competitions/predict-ai-model-runtime (data: TpuGraphs,
-https://github.com/google-research-datasets/tpu_graphs). Private repo: the course rules say not to release the code publicly.
-TpuGraphs paper: https://arxiv.org/pdf/2308.13490
+**`main` is the project's single source of truth.** It contains the reviewed
+report, final submission, baseline tuning, layout ablations and tile experiments.
+Use the paths below instead of switching between the former working branches.
 
-## Task in one paragraph
+## Start here
 
-Each sample is an XLA computation graph (nodes = ops with 140 features + an opcode, edges = data flow)
-plus many compiler configurations with measured TPU runtimes. For every test graph we output the
-configurations ranked fastest-first. There are 5 scored collections:
+| Artifact / workflow | Canonical location |
+|---|---|
+| Reviewed report (9 pages) | [report/final_report.pdf](report/final_report.pdf) |
+| Editable report | [report/report_sc4000_full.tex](report/report_sc4000_full.tex) |
+| Overleaf upload | [report/overleaf_report.zip](report/overleaf_report.zip) |
+| Report status and contributions | [report/report_handoff.md](report/report_handoff.md) |
+| Final combined Kaggle CSV | [out/submission_final.csv](out/submission_final.csv) |
+| Reproducible report evidence | [report/analysis/](report/analysis/) |
+| Baseline LR/width/depth sweeps | [tpu_baseline/results/README.md](tpu_baseline/results/README.md) |
+| Frozen layout A-series | [ablation/README.md](ablation/README.md) |
+| Tile training and ablations | [tile_ablation/README.md](tile_ablation/README.md) |
+| Earlier layout/XLA experiment records | [experiments/README.md](experiments/README.md) |
+| Consolidation and cleanup record | [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md) |
 
-| collection | config type | what we submit | metric |
-|---|---|---|---|
-| `tile:xla` | one 24-dim vector per config (`config_feat`) | top 5 configs | top-5 slowdown |
-| `layout:{xla,nlp}:{random,default}` | 18-dim vector per configurable node (`node_config_feat`, shape configs × config-nodes × 18) | full ranking | Kendall's tau |
+The submitted CSV has 894 unique IDs: 844 tile and 50 layout predictions.
+SHA-256: `bcef963b5c441da8ae8aaccc477baa26092210c8fbf9a3813a64aa39599618c5`.
+It is the user-identified final submission associated with reported scores
+0.69644 public / 0.71890 private. The reconstruction from saved layout and tile
+predictions is byte-identical. Other CSVs under `out/` are intermediate files;
+`out/submission.csv` still has tile placeholders and is not the final CSV.
 
-Leaderboard score = mean of the five collection scores. See `src/sc4000/metrics.py`; its formulas must still be
-verified against the competition Evaluation page before final use.
+## Get the complete repository
 
-## Setup
-
-```bash
-uv sync
-# Kaggle token: kaggle.com -> Settings -> API -> Create New Token, then save the KGAT_... string to
-# ~/.kaggle/access_token (or set KAGGLE_API_TOKEN). Accept the competition's Rules tab first, or the download gets 403.
-export SC4000_DATA=/path/with/space    # default ./data ; needs ~8 GB (6.9 GB raw + 0.8 GB processed)
-uv run python scripts/download_data.py # ~7 GB download, zip deleted after unzipping
-uv run python scripts/prepare_data.py  # ~1 h; builds processed data; safe to rerun
-```
-`prepare_data.py` reads large arrays in chunks, so it runs in about 1.5 GB of free RAM.
-If local disk is short, run on a Kaggle notebook (data is mounted at `/kaggle/input/predict-ai-model-runtime`,
-set `SC4000_DATA` to that) or a lab server.
-
-## Repository layout
-
-- `src/sc4000/`: reusable data, preprocessing, metric, EDA, and download logic.
-- `scripts/`: thin command-line entry points.
-- `tests/`: fast checks for core data and metric behavior.
-- `notebooks/prototypes/`: exploratory notebooks; saved notebook results are not automatically trusted as reproduced.
-- `configs/`: versioned settings for reproducible model runs.
-- `experiments/`: the experiment registry and durable research findings.
-- `report/`: LaTeX sections, references, figures, and figure-generation scripts.
-- `data/`: raw and processed data, ignored by Git.
-- `outputs/`: generated runs, models, EDA tables, predictions, and submissions, ignored by Git.
-
-Run the fast checks with:
+Install Git LFS before cloning (some original source/result archives use LFS):
 
 ```bash
-uv run python -m unittest discover -s tests
+git clone --branch main https://github.com/han-676/SC4000.git
+cd SC4000
+git lfs install
+git lfs pull
 ```
 
-## Using the processed data
+For an existing clean checkout:
 
-```python
-from sc4000.data import load_processed
-for g in load_processed("layout:nlp:default", "train"):
-    g["node_feat"]          # (nodes, kept cols) float32, log-scaled + standardised
-    g["node_opcode"]        # (nodes,) uint8, 0..119 -> use an embedding
-    g["edge_index"]         # (edges, 2) int32, as in the raw data
-    g["node_config_ids"]    # [layout] (config nodes,) which nodes have a layout config
-    g["node_config_feat"]   # [layout] (configs, config nodes, 18) int8 in -1..5
-    g["config_feat"]        # [tile] (configs, kept cols) float32; raw values in config_feat_raw
-    g["config_runtime"]     # (configs,) target; tile = runtime / normaliser
-    g["config_idx"]         # (configs,) index in the raw file -> submission indices for test
-    g["twin_runtime"]       # [tile valid/test] runtime on an identical train kernel, NaN if none
-    g["has_twin"]           # [tile valid/test] True if such a kernel exists
+```bash
+git switch main
+git pull --ff-only origin main
+git lfs pull
 ```
-- Train: duplicate configs merged (mean runtime); layout capped at 10k configs per graph. Resample ~1,000 per
-  graph each epoch: the largest graph is ~580 MB in memory with all 10k.
-- Valid layout: 1,000 random configs per graph, like test. Test: every config, in original order.
-- Tile score: report it on all valid kernels and on the 544 without a train twin (`has_twin == False`).
 
-## Validation 
+Keep private data, credentials and environments out of Git. Dataset downloads and
+processed arrays belong under ignored `data/` or a directory set by
+`SC4000_DATA`. Historical source in
+`outputs/teammate_handoff_20261024.tar.gz` and the combined baseline result ZIP
+are intentionally preserved in LFS; check that they are actual archives, not
+small LFS pointer files.
 
-The competition ships fixed `train/valid/test` splits per collection. Proposal: train on `train`, report
-local scores on `valid` with `sc4000.metrics`, never tune on test. Check `outputs/eda/leakage_and_notes.txt`
-for graphs shared between splits / between random and default searches before trusting `valid`.
+## Experiment boundaries
+
+- **Layout A-series:** `ablation/`, frozen-v2 source/manifests/environment,
+  grouped five-fold CV, 50 epochs, A0 plus A1/A2/A4/A5/A6 and A0 seeds 1/2.
+  A3 was excluded. Use `ablation/frozen_v2.zip` for the original release.
+  Frozen v1 remains only as a regression-test reference.
+- **Baseline tuning:** `tpu_baseline/`, separate LR, width and depth sweeps,
+  five folds / 50 epochs. The report preserves each runner's independent
+  reference. Width 512 and depth 4 were tested separately; their combination
+  was not. Use its own setup instructions/environment.
+- **Tile:** root `tile_train.py`, `prepare.py`, `common.py`, `metrics.py`
+  and related helpers; job/setup/summary scripts are in `tile_ablation/`.
+  Results are in `out/tile/` and `out/tile_ablations/`. Report labels T1--T5
+  distinguish tile variants from layout A-series IDs.
+- **Historical work:** `src/sc4000/`, `scripts/`, `notebooks/`,
+  `experiments/`, and the XLA packages preserve earlier data/model workflows.
+  They are evidence and reproducibility material, not alternate current report
+  or submission entry points.
+
+The root `pyproject.toml` / `uv.lock` support the tile workflow; the frozen
+layout and baseline setups are separate. Do not replace their locked packages
+with the root environment. See each workflow's guide before launching a job.
+Run GPU work through SLURM on TC1, not on its login node.
+
+## Report evidence and checks
+
+```bash
+# With NumPy, pandas and SciPy available:
+python ablation/ablation_table.py ablation/results/result_a*.zip --out /tmp/layout_ablation_audit
+
+# With NumPy available:
+python report/scripts/check_tile_evidence.py
+python report/scripts/audit_tile_submission.py
+
+# Dependency-free scope and wrapper checks (no GPU or submitted jobs):
+python ablation/tests/test_scope.py
+bash ablation/tests/test_wrappers.sh
+```
+
+Inspect per-workflow checksums with `shasum -a 256 -c SHA256SUMS` on macOS
+or `sha256sum -c SHA256SUMS` on Linux. Original releases/result ZIPs remain
+unchanged. Removed drafts and superseded handoffs remain retrievable from Git
+history; do not restore them as competing current instructions.
+
+## Known limitation
+
+Exact tile inference reproduction is **deferred**. The saved CPU recomputation
+matches 723/844 saved test rankings exactly; the identified final CSV itself is
+verified. See [the tile evidence audit](report/analysis/tile/README.md) for the
+diagnostic and uncertainty limits. No new training or submission is implied by
+this consolidation.
+
+The Kaggle competition is [Google — Fast or Slow? Predict AI Model Runtime](https://www.kaggle.com/competitions/predict-ai-model-runtime).
+The dataset is [TpuGraphs](https://github.com/google-research-datasets/tpu_graphs).
+This repository remains private.

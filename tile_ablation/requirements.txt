@@ -1,0 +1,8 @@
+# Python env for running tile_train.py on TC1 (built by ablation/setup_env.sh from the module python/3.12).
+# Pinned to the versions of the env that trained the full model on TC1's V100 GPUs (Python 3.12.15).
+--extra-index-url https://download.pytorch.org/whl/cu126
+torch==2.14.1+cu126
+numpy==2.5.4
+pandas==3.1.0
+scipy==1.18.1
+tqdm

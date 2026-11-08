@@ -1,0 +1,14 @@
+Sat Nov  7 08:33:32 AM +08 2026 A0 done, starting rescores
+Sat Nov  7 08:33:32 AM +08 2026 START chunk64 tta1
+Submitted batch job 72750
+Sat Nov  7 08:44:54 AM +08 2026 DONE chunk64 tta1
+Sat Nov  7 08:44:54 AM +08 2026 START chunk32 tta10
+Submitted batch job 72753
+Sat Nov  7 09:26:08 AM +08 2026 DONE chunk32 tta10
+Sat Nov  7 09:26:08 AM +08 2026 START chunk128 tta10
+Submitted batch job 72754
+Sat Nov  7 10:05:46 AM +08 2026 DONE chunk128 tta10
+Sat Nov  7 10:05:46 AM +08 2026 START chunk64 tta10
+Submitted batch job 72755
+Sat Nov  7 10:44:53 AM +08 2026 DONE chunk64 tta10
+Sat Nov  7 10:44:53 AM +08 2026 ALL RESCORES DONE

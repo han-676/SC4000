@@ -1,1 +1,11 @@
 outputs/teammate_handoff_20261024.tar.gz filter=lfs diff=lfs merge=lfs -text
+tpu_baseline/results/hp_results_vanthang001_width_depth.zip filter=lfs diff=lfs merge=lfs -text
+# Runtime code must keep LF on TC1 and in Windows checkouts.
+*.sh text eol=lf
+*.py text eol=lf
+tile_ablation/requirements.txt text eol=lf
+ablation/env_lock.txt text eol=lf
+# These artifacts have published byte-level identities; do not normalize them.
+ablation/fold_manifest.csv -text
+out/submission_final.csv -text
+report/analysis/**/*.csv -text

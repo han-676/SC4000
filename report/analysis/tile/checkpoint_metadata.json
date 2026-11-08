@@ -1,0 +1,143 @@
+[
+  {
+    "file": "out/tile/model_seed0.pt",
+    "sha256": "001ad9323b7440895783c838b11ec1dd47c9a56382825f5b8b690df4297ff0ca",
+    "parameter_count": 518401,
+    "hparams": {
+      "n_node": 101,
+      "n_cfg": 21,
+      "hidden": 128,
+      "layers": 3,
+      "op_emb": 32,
+      "join": "early"
+    },
+    "args": {
+      "stage": "train",
+      "seed": "0",
+      "hidden": "128",
+      "layers": "3",
+      "op_emb": "32",
+      "join": "early",
+      "loss": "listmle",
+      "topk": "0",
+      "epochs": "100",
+      "batch_kernels": "32",
+      "configs": "64",
+      "fast_frac": "0.0",
+      "lr": "0.001",
+      "weight_decay": "1e-05",
+      "warmup": "0.05",
+      "clip": "1.0",
+      "select": "top5",
+      "eval_every": "2",
+      "pairs": "400000",
+      "hours": "5.5",
+      "base_submission": "None",
+      "no_lookup": "False",
+      "hedge_default": "False",
+      "device": "cuda"
+    },
+    "epoch": 38,
+    "valid": {
+      "top5": 0.9813349393550939,
+      "top5_notwin": 0.979394012059281,
+      "tau": 0.8264583277525123,
+      "tau_notwin": 0.8224458721703837,
+      "top5_with_default": 0.9901857495825809
+    }
+  },
+  {
+    "file": "out/tile/model_seed1.pt",
+    "sha256": "3d3401f8da62bde3d4510249224b0fcc7fc131f191983230b87c86761d23d6cf",
+    "parameter_count": 518401,
+    "hparams": {
+      "n_node": 101,
+      "n_cfg": 21,
+      "hidden": 128,
+      "layers": 3,
+      "op_emb": 32,
+      "join": "early"
+    },
+    "args": {
+      "stage": "train",
+      "seed": "1",
+      "hidden": "128",
+      "layers": "3",
+      "op_emb": "32",
+      "join": "early",
+      "loss": "listmle",
+      "topk": "0",
+      "epochs": "100",
+      "batch_kernels": "32",
+      "configs": "64",
+      "fast_frac": "0.0",
+      "lr": "0.001",
+      "weight_decay": "1e-05",
+      "warmup": "0.05",
+      "clip": "1.0",
+      "select": "top5",
+      "eval_every": "2",
+      "pairs": "400000",
+      "hours": "5.5",
+      "base_submission": "None",
+      "no_lookup": "False",
+      "hedge_default": "False",
+      "device": "cuda"
+    },
+    "epoch": 42,
+    "valid": {
+      "top5": 0.9797933346531045,
+      "top5_notwin": 0.9773925346658956,
+      "tau": 0.8285744771762364,
+      "tau_notwin": 0.825518973407651,
+      "top5_with_default": 0.990056713017501
+    }
+  },
+  {
+    "file": "out/tile/model_seed2.pt",
+    "sha256": "10543545f8c101ceb84e850fcd95ffb36687ffd60d7330672d73931cafc53d87",
+    "parameter_count": 518401,
+    "hparams": {
+      "n_node": 101,
+      "n_cfg": 21,
+      "hidden": 128,
+      "layers": 3,
+      "op_emb": 32,
+      "join": "early"
+    },
+    "args": {
+      "stage": "train",
+      "seed": "2",
+      "hidden": "128",
+      "layers": "3",
+      "op_emb": "32",
+      "join": "early",
+      "loss": "listmle",
+      "topk": "0",
+      "epochs": "100",
+      "batch_kernels": "32",
+      "configs": "64",
+      "fast_frac": "0.0",
+      "lr": "0.001",
+      "weight_decay": "1e-05",
+      "warmup": "0.05",
+      "clip": "1.0",
+      "select": "top5",
+      "eval_every": "2",
+      "pairs": "400000",
+      "hours": "5.5",
+      "base_submission": "None",
+      "no_lookup": "False",
+      "hedge_default": "False",
+      "device": "cuda"
+    },
+    "epoch": 62,
+    "valid": {
+      "top5": 0.983587983175678,
+      "top5_notwin": 0.9822247364199282,
+      "tau": 0.8401954142182455,
+      "tau_notwin": 0.8339983691669844,
+      "top5_with_default": 0.9914289669014921
+    }
+  }
+]
