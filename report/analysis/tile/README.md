@@ -85,7 +85,25 @@ Reproduce the metadata/submission audit with NumPy installed:
 python report/scripts/audit_tile_submission.py
 ```
 
-## Exact inference reproduction — still open
+## Exact inference reproduction — resolved as run-to-run variation (2026-11-09)
+
+GPU rerun (`out/tile/predict_recomputed_cuda.txt`, `recompute_predictions.py`, V100,
+torch 2.14.1+cu126) with lookup and fallback enabled: 724/844 exact, 735/844 same set.
+A second pass on the same GPU changes 122/844 rows from the first pass. All 120 rows
+that differ from the saved file are kernels without a twin (twin rankings come from
+measured runtimes). Of those 120, the first differing slot is 1 in 38 rows, 2 in 30,
+3 in 28 and 4 in 24. Inference has no random sampling (`score_kernel`,
+`ensemble_scores`); the GraphSAGE layers aggregate with `index_add_`, which on CUDA uses
+atomic additions whose order varies, so near-tied scores can reorder. Validation
+reproduces top-5 0.9925 with lookup and fallback; ensemble tau is 0.8423 on this pass
+vs 0.8432 on CPU. The submitted `out/submission_final.csv` was verified separately by
+resubmission (see `report/analysis/leaderboard/`).
+
+`out/tile/submission_with_tile_rerun.csv` keeps placeholder layout rows (`0;1;2;...`),
+like `out/tile/submission_with_tile.csv`. It is not a valid full submission.
+`out/tile/tile_predictions.rerun.csv` is another GPU pass (724/844 equal to the saved file).
+
+### Earlier CPU check
 
 The saved `out/tile/predict_recomputed.txt` reports CPU inference with the three
 saved checkpoints. Lookup and fallback enabled give 723/844 exact rankings and
@@ -94,8 +112,7 @@ these switches alone do not reproduce the saved artifact. The three checkpoint
 epochs match the chosen epochs in `done_seedN.json`, while checkpoint-time and
 final-evaluation metrics differ slightly (maximum absolute metric differences
 approximately 0.000111, 0.000480 and 0.000431). These observations do not isolate
-a cause. Device arithmetic, preprocessing and original prediction settings are
-hypotheses, not demonstrated explanations.
+a cause on their own; the GPU rerun above does.
 
 Lookup provenance was checked against `prepare.py`: validation twins come
 from training kernels only; test twins come from training plus validation.
