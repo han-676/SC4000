@@ -29,5 +29,13 @@ The job logs (`logs/prune_*.out`) print, per hop, the line
 | 4 | 0.4552 | 21 | 11.2 GB | 15,127 | same |
 | 5 | 0.4674 | 27 | 14.6 GB | 19,668 | same |
 
-τ is the mean over the five folds' `done_fold*.json`; hops-1 (0.4727) is also the baseline reference
-used elsewhere in the report. s/epoch, GPU and largest-graph are read from the job logs.
+τ is the mean over all 218 held-out graphs in the five folds' `done_fold*.json` (`per_graph`).
+Hops-1 (0.4727) is a separate execution of the reference configuration; the report's baseline
+reference is 0.4734 (width/depth study) and the LR study's is 0.4731. All three round to 0.473.
+
+**Verification (2026-11-09).** Every Table 8 value can be recomputed from the committed files
+without the job logs: τ from `per_graph`, s/epoch as the mean of `sec_epoch` in
+`history_fold*.csv` (4.6, 8.1, 14.0, 21.4, 27.5), peak GPU as the max of `peak_gpu_gb`
+(2.1, 3.8, 7.0, 11.2, 14.6) and largest graph as `nodes_max` in `done_fold*.json`
+(2,850, 5,104, 9,456, 15,127, 19,668). The `logs/prune_*.out` files cited above are not
+committed.

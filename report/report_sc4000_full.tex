@@ -29,17 +29,7 @@
 \setcounter{secnumdepth}{2}
 \graphicspath{{figures/}{./}}
 
-\newcommand{\todo}[1]{\textbf{[TODO: #1]}}
 \definecolor{accent}{HTML}{7A2E2E}
-\definecolor{tilefg}{HTML}{8A4A00}
-\definecolor{tilebg}{HTML}{FBF0DA}
-% Flag that the tile part of a layout section is still to be done.
-\newcommand{\tilenote}[1]{%
-  \par\smallskip\noindent
-  \fcolorbox{tilefg}{tilebg}{%
-    \parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}{%
-      \footnotesize\itshape\color{tilefg}\textbf{TILE --- TO BE COMPLETED:} #1}}%
-  \par\smallskip}
 
 % ---- architecture-diagram style ----
 \tikzset{
@@ -66,7 +56,7 @@
 \maketitle
 
 \begin{abstract}
-Choosing a good memory layout for every operation of a machine-learning model is an important compiler decision on Tensor Processing Units (TPUs). We study the layout part of the TpuGraphs benchmark, where a model must rank thousands of candidate configurations of a computational graph by their measured runtime. We re-implement TGraph, a graph neural network with configuration cross-attention, and train it under a tight budget: one 32\,GB GPU per job, a six-hour job limit, and 48\,GB of host memory, while one collection alone holds 174\,GB of configurations in single precision. Lossless 8-bit storage, duplicate removal, a fixed sample of 10{,}000 configurations per graph, one-hop pruning and checkpointing reduce the data to about 9\,GB of RAM and a full five-fold cross-validation to under three hours per collection. Under a strict cross-validation that never splits a model family, our model reaches Kendall's $\tau$ of 0.911, 0.558, 0.429 and 0.394 on the four layout collections. In a single-seed ablation, removing cross-configuration attention lowers $\tau$ by 0.048, replacing categorical embeddings with numeric encoding lowers it by 0.017, and removing instance normalisation lowers it by 0.005. A historical team submission scores 0.69644 on the public leaderboard (0.71890 private), which would place it at rank 18 of 617 teams (top 2.9\%). The tile collection is scored by a separate early-join GraphSAGE model, whose reconstructed pipeline reaches a validation top-5 score of 0.9925 with a seed ensemble, twin lookup and a default-configuration fallback; removing node features gives its largest observed ablation decrease.
+Choosing a good memory layout for every operation of a machine-learning model is an important compiler decision on Tensor Processing Units (TPUs). We study the layout part of the TpuGraphs benchmark, where a model must rank thousands of candidate configurations of a computational graph by their measured runtime. We re-implement TGraph, a graph neural network with configuration cross-attention, and train it under a tight budget: one 32\,GB GPU per job, a six-hour job limit, and 48\,GB of host memory, while one collection alone holds 174\,GB of configurations in single precision. Lossless 8-bit storage, duplicate removal, a fixed sample of 10{,}000 configurations per graph, one-hop pruning and checkpointing reduce the data to about 9\,GB of RAM and a full five-fold cross-validation to under three hours per collection. Under a strict cross-validation that never splits a model family, our model reaches Kendall's $\tau$ of 0.911, 0.558, 0.429 and 0.394 on the four layout collections. In a single-seed ablation, removing cross-configuration attention lowers $\tau$ by 0.048, and replacing categorical embeddings with numeric encoding lowers it by 0.017; removing instance normalisation lowers it by 0.005, but its interval includes zero. Our final submission scores 0.69644 on the public leaderboard (0.71890 private), which places it at rank 18 of 617 teams (top 2.9\%). The tile collection is scored by a separate early-join GraphSAGE model, whose reconstructed pipeline reaches a validation top-5 score of 0.9925 with a seed ensemble, twin lookup and a default-configuration fallback; removing node features gives its largest observed ablation decrease.
 \end{abstract}
 
 % =====================================================================
@@ -86,7 +76,7 @@ We re-implemented TGraph \citep{khizbullin2025tgraph}, a prize-winning solution,
     \item \textbf{Memory and time engineering} that fits a 174\,GB collection into 9\,GB of RAM and a five-fold cross-validation into one six-hour GPU job, with the quality cost of each technique.
     \item \textbf{A strict evaluation protocol}: five-fold cross-validation grouped by model family with paired per-graph comparisons, which avoids leakage between related graphs.
     \item \textbf{A clearly attributed baseline} derived from the TpuGraphs GraphSAGE design, with separate learning-rate, width and depth studies and explicit training budgets for comparison with TGraph.
-    \item \textbf{An ablation study} in which removing cross-configuration attention produces the largest observed decrease in $\tau$ (0.048), followed by numeric encoding (0.017) and removing instance normalisation (0.005), at one training seed.
+    \item \textbf{An ablation study} in which removing cross-configuration attention produces the largest observed decrease in $\tau$ (0.048), followed by numeric encoding (0.017), at one training seed; removing instance normalisation (0.005) is not distinguishable from zero.
     \item \textbf{A pruning-depth study} on how far the one-hop neighbourhood can be extended, and what it costs.
 \end{itemize}
 
@@ -98,7 +88,7 @@ Table~\ref{tab:roles} lists each member's contribution. A-series IDs refer to th
 \toprule
 Member & Contribution \\
 \midrule
-Phan The Manh & TGraph re-implementation (data pipeline, model, training, cluster jobs); main layout models and submission; baseline implementation; tile ablations T3 (MSE loss) and T4 (no node features); report LaTeX source and first draft \\
+Phan The Manh & TGraph re-implementation (data pipeline, model, training, cluster jobs); main layout models and submission; baseline implementation; tile ablations T3 (MSE loss) and T4 (no node features); pruning-depth study; report LaTeX source and first draft \\
 Pham Gia Phuc & Tile model (design, training, inference) and tile ablation framework and analysis; implementation of layout ablations A4--A6; training of A5 (no instance normalisation) and A6 (no padding fix); tile report section \\
 Nguyen Van Thang & Repository organisation; baseline width and depth study; layout ablations A1 (no cross-configuration attention) and A2 (no SE channel attention), implementation and training; final report review, evidence analysis and consolidation \\
 Chu Gia Han & Data download, EDA, preprocessing and shared metric; layout ablation protocol and framework (skeleton, frozen releases, integration of all variants); A0 reference (three seeds) and C-series rescoring; baseline learning-rate study; data and preprocessing section of the report \\
@@ -110,11 +100,12 @@ Luu Nguyen Ngoc Anh & Training of layout ablation A4 (numeric encoding instead o
 \end{table}
 
 \subsection{Leaderboard Result}
-Our final submission combines the four layout models with the tile model (Section~\ref{sec:tile}). It scores 0.69644 on the public leaderboard and 0.71890 on the private leaderboard, which would place it at position 18 of 617 teams on the public leaderboard, a relative ranking in the top 2.9\%. The competition is closed, so this is a late submission (the position our score would have taken).
+Our final submission combines the four layout models with the tile model (Section~\ref{sec:tile}). Because the competition is closed, it is a late submission. It scores 0.69644 on the public leaderboard and 0.71890 on the private leaderboard. On the downloaded public leaderboard, 17 of 617 teams score higher (rank 17 scores 0.69998 and rank 18 scores 0.69570), so our position is 18 of 617, a relative ranking of 18/617 = 2.9\% (Figure~\ref{fig:leaderboard}).
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{leaderboard.png}
-\caption{Our final submission on the public leaderboard (public 0.69644, private 0.71890).}
+\includegraphics[width=\columnwidth]{leaderboard.png}\\[2pt]
+\includegraphics[width=\columnwidth]{leaderboard_rank.png}
+\caption{Top: score of our late submission (public 0.69644, private 0.71890). Bottom: public leaderboard around its position; Kaggle does not list late submissions, so we added the highlighted row between ranks 17 and 18, giving position 18 of 617 (2.9\%).}
 \label{fig:leaderboard}
 \end{figure}
 
@@ -175,7 +166,7 @@ Normalisation is over the graph's nodes, $\mathcal{N}(v)$ holds in- and out-neig
 \begin{tikzpicture}[node distance=4.5mm]
 \node[layerbox](in){Input\\ node features $+$ config encoding\\ ($N\times K\times d$)};
 \node[layerbox, below=of in](mlp){Two-layer MLP $\to$ 256 channels};
-\node[emphbox, below=of mlp](blk){\textbf{Residual block ($\times 2$)}\\ InstanceNorm\\ GraphSAGE: sum-agg $+$ $L_2$ norm\\ SE channel attention\\ Cross-config attention (softmax $/\,K$)\\ GELU $+$ residual add};
+\node[emphbox, below=of mlp](blk){\textbf{Residual block ($\times 2$)}\\ InstanceNorm\\ GraphSAGE: sum-agg $+$ $L_2$ norm\\ SE channel attention\\ Cross-config attention (softmax over $K$)\\ GELU $+$ residual add};
 \node[layerbox, below=of blk](pool){Mean pool over nodes};
 \node[layerbox, below=of pool](out){Linear $\to$ score per configuration};
 \draw[flowarr](in)--(mlp);
@@ -241,7 +232,7 @@ The full model on layout:nlp:default trains at about 12\,s/epoch ($\approx$4\,GB
 
 \subsection{Tile Collection}
 \label{sec:tile}
-\paragraph{Task and metric.} tile:xla holds 5{,}709 training, 676 validation and 844 test kernels: small fused subgraphs (median 35 nodes and 842 configurations) with one 24-dimensional tile configuration per kernel. Five configurations are submitted per kernel, and the score is one minus their slowdown \citep{kaggle2023fastorslow},
+\paragraph{Task and metric.} tile:xla holds 5{,}709 training, 676 validation and 844 test kernels: small fused subgraphs (median 35 nodes and 842 configurations) with one 24-dimensional tile configuration per kernel. Five configurations are submitted per kernel, and the score is one minus the relative slowdown of the best of them \citep{kaggle2023fastorslow},
 \begin{equation}
 \mathrm{score} = 2 - \frac{\min_{i\in K} y_i}{\min_{i\in A} y_i},
 \end{equation}
@@ -348,17 +339,17 @@ xla:random  & 0.429 & 0.684 & 0.19 \\
 xla:default & 0.394 & 0.479 & 0.12 \\
 \bottomrule
 \end{tabular}
-\caption{Kendall's $\tau$ per layout collection. Ours: mean over five folds. $^\dagger$TGraph/TpuGraphs: published scores, other protocols --- reference only.}
+\caption{Kendall's $\tau$ per layout collection. Ours: five-fold family-grouped CV, mean over all held-out graphs. $^\dagger$TGraph/TpuGraphs: published scores, other protocols --- reference only.}
 \label{tab:main}
 \end{table}
 
 On nlp:default the baseline reference reaches $\tau = 0.4734$ (five folds, 50 epochs; the default run from the width/depth study) and the improvement phase 0.558 (five folds, 100 epochs). This end-to-end difference combines the TGraph components with longer training and does not isolate an architectural effect; the component ablation compares against its own A0 reference at a fixed training length.
 
-\paragraph{Kaggle submission.} The team reports a historical submission score of 0.69644 public and 0.71890 private, which would place it at rank 18 of 617 teams (top 2.9\%); the competition is closed, so this is a late submission. The identified final CSV, archived as \texttt{out/submission\_final.csv}, contains all 844 saved tile predictions and 50 layout predictions. Recombining those saved predictions reproduces the final CSV byte for byte. The older \texttt{out/submission.csv} retains tile placeholders and is an intermediate artifact, not this final submission.
+\paragraph{Kaggle submission.} Resubmitting the final CSV, archived as \texttt{out/submission\_final.csv}, reproduces the scores of 0.69644 public and 0.71890 private (rank 18 of 617 on the public leaderboard). It contains all 844 saved tile predictions and 50 layout predictions. Recombining those saved predictions reproduces the final CSV byte for byte. The older \texttt{out/submission.csv} retains tile placeholders and is an intermediate artifact, not this final submission.
 
 \subsection{Baseline Hyperparameter Studies}
 \label{sec:tuning}
-We sweep learning rate, width and depth separately on nlp:default around a reference configuration (width 256, depth 2, lr $10^{-3}$), each with five folds, 50 epochs, training seed 42 and 64 configurations per step. Width 512 or depth 3--4 raises $\tau$ by 0.008--0.012, at up to $2.6\times$ the epoch time and $2\times$ the peak memory. All published runs retain 64 configurations per step, including on the largest graph. A configs-per-step sweep script exists, but no results for that sweep are published in the baseline branch.
+We sweep learning rate, width and depth separately on nlp:default around a reference configuration (width 256, depth 2, lr $10^{-3}$), each with five folds, 50 epochs, training seed 42 and 64 configurations per step. Width 512 or depth 3--4 raises $\tau$ by 0.008--0.012, at up to $2.6\times$ the epoch time and $2\times$ the peak memory. All published runs retain 64 configurations per step, including on the largest graph. A configs-per-step sweep script exists, but no results for that sweep are published.
 
 The learning-rate study is an independent execution of the default configuration: its reference $\tau$ is 0.4731, versus 0.4734 in the width/depth study. Table~\ref{tab:hp} preserves these study-specific references rather than pooling the two executions. LR 0.003 reaches the highest score in its sweep (0.4792), with a paired gain of 0.0062 (95\% family-bootstrap interval $[0.0004,0.0123]$); LR 0.0003 reduces the score to 0.4558. The predeclared rule requires $\Delta\tau>0.01$ and a positive lower confidence bound to replace the default, so LR 0.001 is retained under this rule, rather than being the highest-scoring learning rate. These separate sweeps do not test a combined wider, deeper configuration or learning-rate interactions with it.
 
@@ -412,7 +403,7 @@ A6 & No padding fix & 0.5466 & $+0.0082$ & $[+0.0031,+0.0136]$ \\
 \label{tab:ablation}
 \end{table}
 
-Removing cross-configuration attention (A1) costs the most, $-0.048$ $\tau$, followed by numeric encoding (A4), $-0.017$; both intervals exclude zero. Removing instance normalisation (A5) gives $-0.005$, with an interval that includes zero. Removing SE attention (A2) or the padding fix (A6) raises $\tau$ by 0.006 and 0.008, respectively, with positive intervals at seed 42. These observations do not establish an improvement across training seeds. A0's mean $\tau$ at seeds 42, 1 and 2 is 0.5383, 0.5395 and 0.5421 (mean 0.5400; observed range 0.0038). This three-seed range is descriptive, not an interval or a bound on ablation seed sensitivity: the ablated models have only one seed each. The A0 value (0.538) is a 50-epoch run, below the 100-epoch five-fold main result (0.558, Section~\ref{sec:main}) and not directly comparable. Figure~\ref{fig:ablation} shows the paired differences and their family-bootstrap intervals.
+Table~\ref{tab:ablation} lists the results. Removing cross-configuration attention (A1) costs the most, $-0.048$ $\tau$, followed by numeric encoding (A4), $-0.017$; both intervals exclude zero. Removing instance normalisation (A5) gives $-0.005$, with an interval that includes zero. Removing SE attention (A2) or the padding fix (A6) raises $\tau$ by 0.006 and 0.008, respectively, with positive intervals at seed 42. These observations do not establish an improvement across training seeds. A0's mean $\tau$ at seeds 42, 1 and 2 is 0.5383, 0.5395 and 0.5421 (mean 0.5400; observed range 0.0038). This three-seed range is descriptive, not an interval or a bound on ablation seed sensitivity: the ablated models have only one seed each. The A0 value (0.538) is a 50-epoch run, below the 100-epoch five-fold main result (0.558, Section~\ref{sec:main}) and not directly comparable. Figure~\ref{fig:ablation} shows the paired differences and their family-bootstrap intervals.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig_ablation_delta.pdf}
@@ -422,7 +413,7 @@ Removing cross-configuration attention (A1) costs the most, $-0.048$ $\tau$, fol
 
 \subsection{Pruning Depth}
 \label{sec:prune}
-Varying pruning depth 1--5 hops on nlp:default (baseline, five folds, 50 epochs). One hop is the most accurate and cheapest; deeper hops grow the largest graph from 2{,}850 to $\approx$20{,}000 nodes and cost $\approx$5$\times$ the time and 7$\times$ the memory for no $\tau$ gain.
+We vary the pruning depth from 1 to 5 hops on nlp:default (baseline, five folds, 50 epochs; Table~\ref{tab:prune}). One hop is the most accurate and cheapest; deeper hops grow the largest graph from 2{,}850 to $\approx$20{,}000 nodes and cost $\approx$6$\times$ the time and 7$\times$ the memory for no $\tau$ gain.
 \begin{table}[t]
 \centering\small
 \begin{tabular}{ccccc}
@@ -436,7 +427,7 @@ Hops & $\tau$ & s/ep & GPU & Largest \\
 5 & 0.467 & 27 & 14.6G & 19{,}668 \\
 \bottomrule
 \end{tabular}
-\caption{Pruning depth on nlp:default (baseline, five folds, 50 epochs); GPU is peak memory.}
+\caption{Pruning depth on nlp:default (baseline, five folds, 50 epochs); GPU is peak memory. The one-hop row is a separate execution of the reference configuration ($\tau=0.4727$).}
 \label{tab:prune}
 \end{table}
 
@@ -482,7 +473,7 @@ Baseline & \shortstack{$-0.0292$\\$[-0.0356,-0.0229]$} & \shortstack{$-0.1751$\\
 
 % =====================================================================
 \section{Conclusion}
-We re-implemented TGraph for TPU layout ranking within a modest compute budget, reducing a 174\,GB collection to 9\,GB of RAM and a five-fold cross-validation to one GPU job. The model reaches $\tau$ between 0.39 and 0.91; on nlp:default its observed score exceeds the GraphSAGE baseline under the reported, unequal capacity and training budgets. Baseline width 512 and depth 4 separately satisfy the improvement rule over the 256/2 reference; width 256/depth 4 is the cheaper tested candidate for follow-up, while the width 512/depth 4 combination is untested. The single-seed ablation shows observed decreases of 0.048, 0.017 and 0.005 $\tau$ when removing cross-configuration attention, replacing categorical embeddings with numeric encoding and removing instance normalisation, respectively. Removing SE attention or the padding fix yields small increases at seed 42; repeated ablation seeds are needed to assess their stability. One-hop pruning is both the most accurate and the cheapest. For tile, a separate early-join GraphSAGE model has a reconstructed validation top-5 score of 0.9925 with a seed ensemble, twin lookup and a default-configuration fallback, and removing node features gives its largest observed ablation decrease.
+We re-implemented TGraph for TPU layout ranking within a modest compute budget, reducing a 174\,GB collection to 9\,GB of RAM and a five-fold cross-validation to one GPU job. The model reaches $\tau$ between 0.39 and 0.91; on nlp:default its observed score exceeds the GraphSAGE baseline under the reported, unequal capacity and training budgets. Baseline width 512 and depth 4 separately satisfy the improvement rule over the 256/2 reference; width 256/depth 4 is the cheaper tested candidate for follow-up, while the width 512/depth 4 combination is untested. The single-seed ablation shows observed decreases of 0.048 and 0.017 $\tau$ when removing cross-configuration attention and replacing categorical embeddings with numeric encoding, respectively; the 0.005 decrease from removing instance normalisation has an interval that includes zero. Removing SE attention or the padding fix yields small increases at seed 42; repeated ablation seeds are needed to assess their stability. One-hop pruning is both the most accurate and the cheapest. For tile, a separate early-join GraphSAGE model has a reconstructed validation top-5 score of 0.9925 with a seed ensemble, twin lookup and a default-configuration fallback, and removing node features gives its largest observed ablation decrease.
 
 \bibliography{report_sc4000}
 
